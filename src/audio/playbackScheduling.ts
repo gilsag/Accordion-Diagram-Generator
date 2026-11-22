@@ -1,7 +1,13 @@
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { SoundOptions } from "./sound";
 import { audioClockNow, playButtonSound, playMetronomeClick } from "./sound";
-import { clickGrid, countInMs, scheduleBeatClicks, scheduleCountIn } from "./clickTrack";
+import {
+  clickGrid,
+  countInMs,
+  scheduleBeatClicks,
+  scheduleClicksAt,
+  scheduleCountIn,
+} from "./clickTrack";
 import {
   AUDIO_LOOKAHEAD_MS,
   audioTimelineOrigin,
@@ -9,6 +15,7 @@ import {
   scheduleAtAudioOffset,
 } from "./audioClock";
 import type { MappedAbcEvent } from "../features/abcPlayer/abcPlayerTools";
+import { abcTempoTimeline, type AbcTempoChange } from "../features/abcPlayer/abcTempo";
 import type { BassPatternPlaybackEvent } from "../features/bassPatternPlayer/bassPatternPlayerTools";
 
 type AbcScheduleArgs = {
@@ -16,7 +23,11 @@ type AbcScheduleArgs = {
   /** The tune's meter, for the count-in and metronome. */
   abcMeter?: string;
   startBeat: number;
+  /** The tempo chosen with the player's control. */
   abcTempoBpm: number;
+  /** The tune's own opening tempo, and its later changes ([Q:] fields). */
+  abcWrittenTempoBpm?: number;
+  abcTempoChanges?: readonly AbcTempoChange[];
   abcTotalBeats: number;
   abcPlaybackTimeoutsRef: RefObject<number[]>;
   abcPlaybackStartedAtRef: RefObject<number | null>;
@@ -27,14 +38,18 @@ type AbcScheduleArgs = {
 };
 /** Schedules ABC notes on the audio clock: each sounds at its exact beat for
  * its written length (times soundOptions.articulation), and its highlight and
- * position update when it is heard. App still controls transport exclusivity
- * and stop/seek transitions; the completion timer stays on wall-clock time.
+ * position update when it is heard. Times come from the tune's tempo
+ * timeline, so inline tempo changes take effect where they are written. App
+ * still controls transport exclusivity and stop/seek transitions; the
+ * completion timer stays on wall-clock time.
  */
 export function scheduleAbcMappedPlayback({
   abcMappedEvents,
   abcMeter = "4/4",
   startBeat,
   abcTempoBpm,
+  abcWrittenTempoBpm = abcTempoBpm,
+  abcTempoChanges = [],
   abcTotalBeats,
   abcPlaybackTimeoutsRef,
   abcPlaybackStartedAtRef,
@@ -43,7 +58,11 @@ export function scheduleAbcMappedPlayback({
   setAbcActiveButtonIds,
   setAbcPlaybackState,
 }: AbcScheduleArgs) {
-  const beatMs = 60000 / Math.max(20, abcTempoBpm);
+  const timeline = abcTempoTimeline(abcWrittenTempoBpm, abcTempoBpm, abcTempoChanges);
+  const startMs = timeline.msAt(startBeat);
+  /** Milliseconds from the resume point to a beat, and between two beats. */
+  const offsetOf = (beat: number) => timeline.msAt(beat) - startMs;
+  const span = (from: number, to: number) => timeline.msAt(to) - timeline.msAt(from);
   // A note that ends exactly at the resume point has nothing left to play.
   const eventsToSchedule = abcMappedEvents.filter(
     (event) => event.startBeat + event.durationBeats > startBeat,
@@ -53,25 +72,30 @@ export function scheduleAbcMappedPlayback({
     push: (id: number) => abcPlaybackTimeoutsRef.current.push(id),
   };
   // ABC beats are quarter notes. With a count-in the tune starts one bar later,
-  // so the pause position counts from then.
-  const grid = clickGrid(abcMeter, beatMs);
+  // at the tempo where playback starts, so the pause position counts from then.
+  const grid = clickGrid(abcMeter, timeline.quarterMsAt(startBeat));
   const leadInMs = countInMs(grid, soundOptions);
   const origin = audioTimelineOrigin(ports.now) + leadInMs / 1000;
   if (abcPlaybackStartedAtRef.current !== null) abcPlaybackStartedAtRef.current += leadInMs;
   const click = (when: number, accent: boolean) => playMetronomeClick(when, accent, soundOptions);
   scheduleCountIn(ports, origin, grid, soundOptions, click);
-  scheduleBeatClicks(ports, origin, grid, soundOptions, click, {
-    fromMs: startBeat * beatMs,
-    toMs: abcTotalBeats * beatMs,
-    positionMs: startBeat * beatMs,
-  });
+  // The metronome clicks on the meter's beats, each at its own tempo.
+  const { clickMs: beatsPerClick, clicksPerBar } = clickGrid(abcMeter, 1);
+  const clicks: { offsetMs: number; accent: boolean }[] = [];
+  for (
+    let n = Math.ceil(startBeat / beatsPerClick - 1e-6);
+    n * beatsPerClick < abcTotalBeats - 1e-6;
+    n += 1
+  )
+    clicks.push({ offsetMs: offsetOf(n * beatsPerClick), accent: n % clicksPerBar === 0 });
+  scheduleClicksAt(ports, origin, soundOptions, click, clicks);
 
   eventsToSchedule.forEach((event) => {
-    const offsetMs = Math.max(0, (event.startBeat - startBeat) * beatMs);
+    const offsetMs = Math.max(0, offsetOf(event.startBeat));
+    const endBeat = event.startBeat + event.durationBeats;
     // When resuming mid-note, only the remainder of that note sounds.
-    const remainingBeats =
-      event.startBeat + event.durationBeats - Math.max(startBeat, event.startBeat);
-    const durationMs = remainingBeats * beatMs * soundOptions.articulation;
+    const durationMs =
+      span(Math.max(startBeat, event.startBeat), endBeat) * soundOptions.articulation;
     scheduleAtAudioOffset(
       ports,
       origin,
@@ -96,7 +120,7 @@ export function scheduleAbcMappedPlayback({
               return current.filter((id) => !eventIds.has(id));
             });
           },
-          Math.max(80, event.durationBeats * beatMs * soundOptions.articulation),
+          Math.max(80, span(event.startBeat, endBeat) * soundOptions.articulation),
         );
         abcPlaybackTimeoutsRef.current.push(clearTimeoutId);
       },
@@ -110,7 +134,7 @@ export function scheduleAbcMappedPlayback({
       setAbcActiveButtonIds([]);
       abcPlaybackStartedAtRef.current = null;
     },
-    leadInMs + Math.max(0, (abcTotalBeats - startBeat) * beatMs) + 120,
+    leadInMs + Math.max(0, offsetOf(abcTotalBeats)) + 120,
   );
   abcPlaybackTimeoutsRef.current.push(stopTimeout);
 }

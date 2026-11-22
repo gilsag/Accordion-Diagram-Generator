@@ -36,6 +36,9 @@ export interface AbcPausePorts {
   clearProgressionButtons(): void;
   /** Buttons to keep lit at the paused beat (see lastPlayedAbcButtonIds). */
   buttonsAtPosition?(beat: number): string[];
+  /** The beat reached after playing this long from `startingBeat`, for a
+   * tune whose tempo changes; without it, `tempoBpm` holds throughout. */
+  beatAfter?(startingBeat: number, elapsedMs: number): number;
 }
 
 /**
@@ -68,12 +71,12 @@ export function lastPlayedAbcButtonIds(
 
 export function pauseAbcTransport(ports: AbcPausePorts) {
   if (ports.playbackState !== "playing") return;
-  const elapsedBeats =
-    ports.startedAt === null
-      ? 0
-      : // Before the count-in ends, the tune has not moved.
-        Math.max(0, ((ports.nowMs() - ports.startedAt) / 1000) * (ports.tempoBpm / 60));
-  const position = Math.min(ports.totalBeats, ports.startingBeat + elapsedBeats);
+  // Before the count-in ends, the tune has not moved.
+  const elapsedMs = ports.startedAt === null ? 0 : Math.max(0, ports.nowMs() - ports.startedAt);
+  const reached = ports.beatAfter
+    ? ports.beatAfter(ports.startingBeat, elapsedMs)
+    : ports.startingBeat + (elapsedMs / 1000) * (ports.tempoBpm / 60);
+  const position = Math.min(ports.totalBeats, reached);
   ports.setPosition(position);
   ports.setState("paused");
   ports.setActiveButtons(ports.buttonsAtPosition?.(position) ?? []);

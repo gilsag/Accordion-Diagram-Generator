@@ -162,7 +162,7 @@ These preferences are saved in settings files. When notation is visible, a chang
 
 #### Note names below notes
 
-**Show note names below notes** is off by default. When it is on, each note's letter name is printed under it. Noteheads, stems, rests and note lengths are unchanged, and the tune you loaded is never rewritten. In the ABC Player, note names are added only to tunes in C major or A minor; other tunes are shown as written.
+**Show note names below notes** is off by default. When it is on, each note's letter name is printed under it. Noteheads, stems, rests and note lengths are unchanged, and the tune you loaded is never rewritten. In the ABC Player the names follow the tune's key signature and the accidentals written in each bar, so in F major a B is named B♭, and key changes inside the tune (`[K:G]`) are followed too. A tune whose key cannot be read is shown without names.
 
 #### Notation position
 

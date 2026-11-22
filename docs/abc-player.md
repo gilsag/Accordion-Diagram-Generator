@@ -115,6 +115,8 @@ The ABC Player's own controls choose how notes map to Stradella buttons and whet
 
 When the ABC Player has ABC text loaded, the top toolbar can show a `Show notation` button. This draws the current tune as staff notation in the results panel on the right, scaled to the panel's width, so the diagram keeps its space and the same source can be heard, highlighted on the accordion diagram, and read as staff notation. On phones, or when the results panel is hidden with its toolbar button, the notation appears below the diagram instead.
 
+While the tune plays, the notes being heard are marked in the score in the same colour as the lit buttons, and a long score scrolls to keep them in view. **Pause** leaves them marked and **Stop** clears them.
+
 The notation title uses the tune title from the ABC `T:` field when available. The notation panel includes **Download SVG** for saving the rendered staff notation.
 
 The ABC editor is collapsible, collapsed by default, and placed near the lower end of the tool controls. Invalid ABC text should not interrupt the app interface; the notation panel shows a rendering error instead.
@@ -125,6 +127,8 @@ A collapsible **Notation help** section is available in the tool area.
 ## Ties
 
 Each note sounds for its written length (85% of it by default, the same time its button stays highlighted; change it with **Note length in players** in the sound settings), so half notes ring longer than eighths; the **Note duration** sound setting applies only to clicks and previews. Notes are placed on the browser's audio clock, so timing stays steady while the page is busy, and Play waits until the needed La Melodiosa samples have loaded.
+
+Tempo changes written inside the tune, such as `[Q:1/4=60]` before a slower passage, take effect where they are written. The **Tempo** control sets the speed of the tune's opening tempo and each change keeps its proportion to it, so at half the written tempo a slowdown is also played at half its written speed. The count-in uses the tempo where playback starts, and the metronome follows every change.
 
 Simple ABC ties are merged during playback after abcjs sequencing. For example, `A-A2` is treated as one sustained A event with the combined duration, so the diagram does not retrigger the same button on the continuation note. Whole-chord ties such as `[CE]-[CE]` are handled similarly when the tied chord contains the same notes.
 

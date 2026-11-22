@@ -9,6 +9,8 @@ import type { DiagramButton, FinderChordPattern, StradellaChordFinderMode } from
 import { INDEX_TO_PITCH } from "../../music";
 import { intervalsForChordFinder } from "../../music/chordDefinitions";
 import { getStradellaChordFinderResult } from "../stradellaChordFinder/stradellaChordFinderTools";
+import { writtenNoteKeys, type WrittenTune } from "../../notation/writtenNotes";
+import type { AbcTempoChange } from "./abcTempo";
 
 export type AbcNote = {
   pitchClass: string;
@@ -34,6 +36,9 @@ export type AbcEvent = {
   /** In an explicitly annotated accordion bass staff, this written pitch
    * denotes a preset chord button rather than an independently sounded note. */
   stradellaChordMarker?: boolean;
+  /** The written notes this event sounds (src/notation/writtenNotes.ts), so
+   * the score can mark them; tied notes give one key each. */
+  notationKeys?: string[];
 };
 
 export type AbcParseResult = {
@@ -44,6 +49,9 @@ export type AbcParseResult = {
   key: string;
   keyTonicPitchClass: string;
   errors: string[];
+  /** Tempo changes inside the tune ([Q:] fields), in quarter-note beats of
+   * playback, repeats unfolded. `tempoBpm` is the tune's opening tempo. */
+  tempoChanges?: AbcTempoChange[];
 };
 
 export type MappedAbcEvent = AbcEvent & {
@@ -719,6 +727,8 @@ function parseAbcWithAbcjs(abcText: string): AbcParseResult {
   const sequencedVoices = abcjs.synth.sequence(tune, {}) as unknown as AbcJsSequenceElement[][];
   const voiceIds = sequencedVoices.map((_, index) => String(index + 1));
   const events: AbcEvent[] = [];
+  const tempoChanges: AbcTempoChange[] = [];
+  const noteKeyAt = writtenNoteKeys(tune as unknown as WrittenTune);
   // abcjs expands repeats but preserves written-score timestamps. Reconstruct
   // the elapsed time of each pass to prevent overlapping repeated events.
   const hasWrittenRepeats = /\|:|:\||\[\s*[12]\.?/.test(abcText);
@@ -730,6 +740,16 @@ function parseAbcWithAbcjs(abcText: string): AbcParseResult {
     let measureAccidentals: Record<string, number> = {};
 
     voice.forEach((element) => {
+      // Every voice carries the tempo changes; the first is enough.
+      if (element.el_type === "tempo") {
+        if (voiceIndex === 0 && typeof element.qpm === "number")
+          tempoChanges.push({
+            beat: hasWrittenRepeats ? unfoldedPosition * 4 : (element.timing ?? 0) * 4,
+            qpm: element.qpm,
+          });
+        return;
+      }
+
       if (element.el_type === "key") {
         keyAccidentals = abcjsKeyAccidentals(element.accidentals);
         measureAccidentals = {};
@@ -758,6 +778,8 @@ function parseAbcWithAbcjs(abcText: string): AbcParseResult {
 
       if (notes.length === 0 && chordSymbols.length === 0) return;
 
+      const noteKey = noteKeyAt.get(element.elem?.startChar ?? -1);
+      const notationKeys = noteKey ? [noteKey] : [];
       const tieFromPrevious = rawPitches.some((pitch) => pitch.endTie);
       const tieToNext = rawPitches.some((pitch) => pitch.startTie);
       const previous = events[events.length - 1];
@@ -773,6 +795,7 @@ function parseAbcWithAbcjs(abcText: string): AbcParseResult {
         previous.durationBeats += durationBeats;
         previous.source = `${previous.source}${abcText.slice(element.elem?.startChar ?? 0, element.elem?.endChar ?? 0)}`;
         previous.tieToNext = tieToNext;
+        previous.notationKeys = [...(previous.notationKeys ?? []), ...notationKeys];
         return;
       }
 
@@ -786,6 +809,7 @@ function parseAbcWithAbcjs(abcText: string): AbcParseResult {
         chordSymbols,
         source: abcText.slice(element.elem?.startChar ?? 0, element.elem?.endChar ?? 0),
         tieToNext,
+        notationKeys,
       });
     });
   });
@@ -804,6 +828,7 @@ function parseAbcWithAbcjs(abcText: string): AbcParseResult {
     tempoBpm,
     key,
     keyTonicPitchClass: keyTonic,
+    tempoChanges,
     errors:
       sortedEvents.length === 0
         ? ["No playable notes or chord symbols were found in this ABC text."]

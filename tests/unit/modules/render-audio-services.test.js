@@ -103,6 +103,7 @@ test("Notation keeps identical options, DOM replacement, failure UI and SVG down
       "../diagram/download": {
         downloadSvg: (_svg, filename) => renderCalls.push(["download", filename]),
       },
+      "./writtenNotes": { tagWrittenNotes: () => {} },
       "./nativeNoteNames": {
         addNativeNoteNames: (source, imported) => {
           namesCalls.push(imported);
@@ -217,6 +218,7 @@ test("Timer cancellation remains per-feature", () => {
         { "./audioClock": audioClock },
         { window: windowMock },
       ),
+      "../features/abcPlayer/abcTempo": loadTs("src/features/abcPlayer/abcTempo.ts"),
       "./sound": {
         playButtonSound: (button, options, timing) =>
           soundCalls.push([button.id, options.volume, timing]),
@@ -309,6 +311,32 @@ test("Timer cancellation remains per-feature", () => {
   timeouts.get(legatoRef.current[0]).fn();
   assert.equal(timing(soundCalls[legatoCalls]).durationMs, 1000, "50% of a 2-beat note at 60 BPM");
   transport.clearPlaybackTimers(legatoRef);
+  // An inline tempo change: from beat 2 the tune halves its speed, so the
+  // note at beat 3 sounds 1 s + 1 s after the start, lasts 1 s, and the tune
+  // ends at 3 s.
+  const tempoRef = { current: [] };
+  const tempoCalls = soundCalls.length;
+  scheduling.scheduleAbcMappedPlayback({
+    abcMappedEvents: [
+      { startBeat: 0, durationBeats: 1, buttons: [btn] },
+      { startBeat: 3, durationBeats: 1, buttons: [btn] },
+    ],
+    startBeat: 0,
+    abcTempoBpm: 120,
+    abcWrittenTempoBpm: 120,
+    abcTempoChanges: [{ beat: 2, qpm: 60 }],
+    abcTotalBeats: 4,
+    abcPlaybackTimeoutsRef: tempoRef,
+    abcPlaybackStartedAtRef: { current: 0 },
+    soundOptions: { volume: 0.4, articulation: 1 },
+    setAbcPositionBeat: () => {},
+    setAbcActiveButtonIds: () => {},
+    setAbcPlaybackState: () => {},
+  });
+  assert.deepEqual(delays(tempoRef.current), [0, 1890, 3120]);
+  timeouts.get(tempoRef.current[1]).fn();
+  assert.deepEqual(timing(soundCalls[tempoCalls]), { at: 12.04, durationMs: 1000 });
+  transport.clearPlaybackTimers(tempoRef);
   // Both hands: a melody note and a bass note that start together both light up.
   const handsRef = { current: [] };
   let handsActive = [];

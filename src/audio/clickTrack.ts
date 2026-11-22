@@ -78,3 +78,17 @@ export function scheduleBeatClicks(
       playClick(when, beat % grid.clicksPerBar === 0),
     );
 }
+
+/** With the metronome on, clicks at given times after `origin`: for a player
+ * whose tempo changes, which computes each beat's time itself. */
+export function scheduleClicksAt(
+  ports: AudioClockPorts,
+  origin: number,
+  options: ClickOptions,
+  playClick: PlayClick,
+  clicks: readonly { offsetMs: number; accent: boolean }[],
+) {
+  if (!options.enabled || !options.metronome) return;
+  for (const { offsetMs, accent } of clicks)
+    scheduleAtAudioOffset(ports, origin, offsetMs, (when) => playClick(when, accent));
+}

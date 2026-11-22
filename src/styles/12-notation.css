@@ -124,3 +124,14 @@
 .section-content[hidden] {
   display: none;
 }
+
+/* ABC Player: the written notes being heard (src/notation/writtenNotes.ts). */
+.score-note-sounding,
+.score-note-sounding * {
+  fill: var(--diagram-sounding) !important;
+  stroke: var(--diagram-sounding) !important;
+  color: var(--diagram-sounding) !important;
+}
+.score-note-sounding {
+  filter: drop-shadow(0 0 2px var(--diagram-sounding-glow));
+}

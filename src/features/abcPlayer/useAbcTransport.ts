@@ -14,6 +14,7 @@ import { startAbcTransport } from "../../audio/playbackStart";
 import { clearPlaybackTimers, playbackClockMs } from "../../audio/playbackTransport";
 import { stopAllSound } from "../../audio/sound";
 import { abcMeter } from "./abcMeter";
+import { abcTempoTimeline } from "./abcTempo";
 import type { AbcPlayerState } from "./abcPlayerContext";
 import type { useAbcPlayerResults } from "./useAbcPlayer";
 
@@ -26,7 +27,10 @@ import type { useAbcPlayerResults } from "./useAbcPlayer";
  */
 export function useAbcTransport(
   state: AbcPlayerState,
-  results: Pick<ReturnType<typeof useAbcPlayerResults>, "abcMappedEvents" | "abcTotalBeats">,
+  results: Pick<
+    ReturnType<typeof useAbcPlayerResults>,
+    "abcMappedEvents" | "abcTotalBeats" | "abcParseResult"
+  >,
 ) {
   const { soundOptions } = usePlatformSound();
   const { startWhenSamplesReady } = usePlatformPlayback();
@@ -39,7 +43,10 @@ export function useAbcTransport(
     setAbcPlaybackState,
     setAbcPositionBeat,
   } = state;
-  const { abcMappedEvents, abcTotalBeats } = results;
+  const { abcMappedEvents, abcTotalBeats, abcParseResult } = results;
+  /** The tune's written tempo and its changes, scaled to the chosen tempo. */
+  const tempoTimeline = () =>
+    abcTempoTimeline(abcParseResult.tempoBpm, abcTempoBpm, abcParseResult.tempoChanges);
   const abcPlaybackTimeoutsRef = useRef<number[]>([]);
   const abcPlaybackStartedAtRef = useRef<number | null>(null);
   const abcPlaybackStartBeatRef = useRef(0);
@@ -78,6 +85,10 @@ export function useAbcTransport(
       stopSound: stopAllSound,
       clearProgressionButtons,
       buttonsAtPosition: (beat) => lastPlayedAbcButtonIds(abcMappedEvents, beat),
+      beatAfter: (startingBeat, elapsedMs) => {
+        const timeline = tempoTimeline();
+        return timeline.beatAt(timeline.msAt(startingBeat) + elapsedMs);
+      },
     });
   }
 
@@ -107,6 +118,8 @@ export function useAbcTransport(
               abcMeter: abcMeter(state.abcText),
               startBeat,
               abcTempoBpm,
+              abcWrittenTempoBpm: abcParseResult.tempoBpm,
+              abcTempoChanges: abcParseResult.tempoChanges,
               abcTotalBeats,
               abcPlaybackTimeoutsRef,
               abcPlaybackStartedAtRef,

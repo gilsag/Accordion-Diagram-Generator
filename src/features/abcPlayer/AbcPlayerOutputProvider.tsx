@@ -16,6 +16,7 @@ import type { AbcHands } from "../../types";
 import { useAbcTransport } from "./useAbcTransport";
 import { useToolHandle } from "../../app/platform/useToolHandle";
 import { playerHandle } from "../../app/tools/toolHandles";
+import { soundingNotationKeys } from "../../notation/writtenNotes";
 
 /** The parsed tune, its events mapped to buttons, what is lit, and the
  * transport that plays them. */
@@ -61,7 +62,14 @@ export function AbcPlayerOutputProvider({ children }: { children: ReactNode }) {
     onStop: transport.stopAbcPlayback,
     rhythmic: true,
   };
-  // The tune's own score, rendered from the editor's text.
+  // The tune's own score, rendered from the editor's text; the notes being
+  // played are marked in it, and stay marked while paused.
+  const scoreShown = state.abcRenderedNotationVisible && Boolean(state.abcText.trim());
+  const soundingKey =
+    scoreShown && state.abcPlaybackState !== "stopped"
+      ? soundingNotationKeys(results.abcMappedEvents, state.abcPositionBeat).join(" ")
+      : "";
+  const soundingNotes = useMemo(() => (soundingKey ? soundingKey.split(" ") : []), [soundingKey]);
   const abcScoreTitle = results.abcParseResult.title || "ABC notation";
   const scoreToggle: ScoreToggle | null = state.abcText.trim()
     ? { visible: state.abcRenderedNotationVisible, toggle: state.toggleAbcNotation }
@@ -73,6 +81,7 @@ export function AbcPlayerOutputProvider({ children }: { children: ReactNode }) {
           abc: state.abcText,
           filename: `${abcScoreTitle}-notation`,
           imported: true,
+          soundingNotes,
         }
       : null;
   // The tune's sounding buttons are lit as it plays. With Both hands and a

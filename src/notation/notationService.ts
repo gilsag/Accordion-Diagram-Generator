@@ -1,4 +1,5 @@
 import { downloadSvg } from "../diagram/download";
+import { tagWrittenNotes, type WrittenTune } from "./writtenNotes";
 import { addNativeNoteNames } from "./nativeNoteNames";
 
 /** The renderer is loaded only when a notation panel first becomes visible.
@@ -50,7 +51,7 @@ export async function renderNotationInto(
     const formatted = /^%%staffsep\s+\d+/m.test(score)
       ? score.replace(/^%%staffsep\s+\d+/m, `%%staffsep ${staffSeparator}`)
       : score.replace(/^X:(.*)$/m, `X:$1\n%%staffsep ${staffSeparator}`);
-    renderAbc(target, formatted, {
+    const tunes = renderAbc(target, formatted, {
       add_classes: true,
       responsive: "resize",
       scale: musicNotationScale / 100,
@@ -66,6 +67,8 @@ export async function renderNotationInto(
         annotationfont: `Arial ${options.chordFontSize ?? 11}`,
       },
     });
+    // The ABC Player marks the notes it plays; only the first tune is played.
+    if (tunes[0]) tagWrittenNotes(tunes[0] as unknown as WrittenTune);
   } catch (error) {
     if (renderGeneration.get(target) !== generation) return;
     target.classList.add("rendered-abc-error");

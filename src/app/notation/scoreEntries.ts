@@ -6,7 +6,15 @@ import type { ToolId } from "../toolRegistry";
  * header and download name, or a panel of the tool's own (the Rhythm
  * Trainer's). Where it is placed is never the tool's concern. */
 export type ScoreEntry =
-  { title: string; abc: string; filename: string; imported?: boolean } | { panel: ReactNode };
+  | {
+      title: string;
+      abc: string;
+      filename: string;
+      imported?: boolean;
+      /** Written notes to mark as sounding (src/notation/writtenNotes.ts). */
+      soundingNotes?: readonly string[];
+    }
+  | { panel: ReactNode };
 
 /** The toolbar's Show/Hide notation button for a tool's score. */
 export type ScoreToggle = { visible: boolean; toggle(): void };
