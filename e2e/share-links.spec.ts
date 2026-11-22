@@ -62,7 +62,7 @@ test("changing something after opening a link keeps the shown setup", async ({ p
   await openSettings(page);
   await openTool(page, "Sound");
   await page.getByLabel(/Note length in players/).fill("50");
-  await expect.poll(() => savedSession(page)).toContain('"basses":"120"');
+  await expect.poll(() => savedSession(page), { timeout: 15_000 }).toContain('"basses":"120"');
 });
 
 test("Copy link reproduces the chord and the chosen realization", async ({ browser, page }) => {

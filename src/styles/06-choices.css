@@ -88,6 +88,9 @@
   padding: 7px var(--space-3);
   font: inherit;
   font-size: var(--text-sm);
+  /* Own line height: the panel's is meant for running text, and a label that
+   * wraps ("Root position") would make the button twice as tall. */
+  line-height: 1.25;
   background: var(--ui-surface);
   color: var(--ui-text);
   border: 0;

@@ -348,3 +348,20 @@ test("Cueca floreos", async () => {
     );
   }
 });
+
+test("Tutaina: two hands in F with written tempo changes", () => {
+  const abc = readFileSync("public/abc/tutaina.abc", "utf8");
+  const parsed = parseAbc(abc);
+  assert.deepEqual(parsed.errors, []);
+  assert.equal(parsed.title, "Tutaina");
+  assert.equal(parsed.keyTonicPitchClass, "F");
+  assert.equal(parsed.tempoBpm, 175);
+  assert.deepEqual(parsed.voiceIds.length, 2);
+  // The held chord before the repeat (half note = 24), back to 175, and the
+  // closing chords at dotted half = 50, in quarter notes per minute.
+  assert.deepEqual(
+    parsed.tempoChanges?.filter((change) => change.beat > 0).map((change) => change.qpm),
+    [48, 175, 150],
+  );
+  assert.ok(parsed.events.every((event) => event.notationKeys?.length));
+});

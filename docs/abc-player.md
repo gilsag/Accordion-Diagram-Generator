@@ -24,6 +24,7 @@ The examples include:
 - `katyusha.abc`
 - `easy-polka.abc` (Jean-Michel Bencetti; 2/4)
 - `un-gorro-de-lana.abc`
+- `tutaina.abc` (Germán Lozano's piano arrangement; 3/4, with tempo changes)
 
 ### Additional scores
 
@@ -32,6 +33,8 @@ The examples include:
 `easy-polka.abc` contains two parts from the supplied Jean-Michel Bencetti score: melody and alternating Stradella single bass/chord buttons. It retains the first/second endings and the two main repeats. The score marks half-note = 80; the ABC Player uses its equivalent quarter-note tempo of 160 BPM.
 
 `happy-birthday.abc` follows the supplied F-major accordion score, with separate treble melody and Stradella bass/chord events, including F7, B-flat major, and a simultaneous F bass + F-major ending. Its 95 quarter-note BPM is an editable practice tempo; the image has no metronome marking.
+
+`tutaina.abc` is a two-staff piano arrangement by Germán Lozano, right hand in voice 1 and left hand in voice 2, so **Hands: Both** plays the melody on the treble and the left hand on the Stradella. It is in F major at 175 quarter-note BPM, slows to a held chord before the repeat and ends with four slow chords at a dotted-half note = 50, showing how [tempo changes](#playback) inside a tune are played.
 
 ### Cueca floreos
 
@@ -108,9 +111,14 @@ With **Bass notes only**, the marked chord events are omitted. With **Chord symb
 
 ABC playback uses the same browser sound engine as the other tools. It is synthetic and intended for reference.
 
+Each note sounds for its written length (85% of it by default, the same time its button stays highlighted; change it with **Note length in players** in the sound settings), so half notes ring longer than eighths; the **Note duration** sound setting applies only to clicks and previews. Notes are placed on the browser's audio clock, so timing stays steady while the page is busy, and Play waits until the needed La Melodiosa samples have loaded.
+
+Tempo changes written inside the tune, such as `[Q:1/4=60]` before a slower passage, take effect where they are written. The **Tempo** control sets the speed of the tune's opening tempo and each change keeps its proportion to it, so at half the written tempo a slowdown is also played at half its written speed. The count-in uses the tempo where playback starts, and the metronome follows every change.
+
 ## Related settings
 
 The ABC Player's own controls choose how notes map to Stradella buttons and whether quoted chord symbols play on the Treble side. Under [Settings](settings.md), **Sound** sets the instrument sound and **Note length in players**, and **Music notation** sets the look of the staff.
+
 ## Rendered notation view
 
 When the ABC Player has ABC text loaded, the top toolbar can show a `Show notation` button. This draws the current tune as staff notation in the results panel on the right, scaled to the panel's width, so the diagram keeps its space and the same source can be heard, highlighted on the accordion diagram, and read as staff notation. On phones, or when the results panel is hidden with its toolbar button, the notation appears below the diagram instead.
@@ -123,12 +131,7 @@ The ABC editor is collapsible, collapsed by default, and placed near the lower e
 
 A collapsible **Notation help** section is available in the tool area.
 
-
 ## Ties
-
-Each note sounds for its written length (85% of it by default, the same time its button stays highlighted; change it with **Note length in players** in the sound settings), so half notes ring longer than eighths; the **Note duration** sound setting applies only to clicks and previews. Notes are placed on the browser's audio clock, so timing stays steady while the page is busy, and Play waits until the needed La Melodiosa samples have loaded.
-
-Tempo changes written inside the tune, such as `[Q:1/4=60]` before a slower passage, take effect where they are written. The **Tempo** control sets the speed of the tune's opening tempo and each change keeps its proportion to it, so at half the written tempo a slowdown is also played at half its written speed. The count-in uses the tempo where playback starts, and the metronome follows every change.
 
 Simple ABC ties are merged during playback after abcjs sequencing. For example, `A-A2` is treated as one sustained A event with the combined duration, so the diagram does not retrigger the same button on the continuation note. Whole-chord ties such as `[CE]-[CE]` are handled similarly when the tied chord contains the same notes.
 
