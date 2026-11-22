@@ -349,19 +349,40 @@ test("Cueca floreos", async () => {
   }
 });
 
-test("Tutaina: two hands in F with written tempo changes", () => {
+test("Tutaina: melody and Stradella buttons in F, with written tempo changes", () => {
   const abc = readFileSync("public/abc/tutaina.abc", "utf8");
   const parsed = parseAbc(abc);
   assert.deepEqual(parsed.errors, []);
   assert.equal(parsed.title, "Tutaina");
   assert.equal(parsed.keyTonicPitchClass, "F");
-  assert.equal(parsed.tempoBpm, 175);
-  assert.deepEqual(parsed.voiceIds.length, 2);
-  // The held chord before the repeat (half note = 24), back to 175, and the
-  // closing chords at dotted half = 50, in quarter notes per minute.
+  assert.equal(parsed.tempoBpm, 160);
+  assert.deepEqual(parsed.voiceIds, ["1", "2"]);
+  // The held chord before the repeat (half note = 22), back to 160, and the
+  // closing chords at dotted half = 46, in quarter notes per minute.
   assert.deepEqual(
     parsed.tempoChanges?.filter((change) => change.beat > 0).map((change) => change.qpm),
-    [48, 175, 150],
+    [44, 160, 138],
   );
   assert.ok(parsed.events.every((event) => event.notationKeys?.length));
+  // The upper bass-staff notes labelled FM, Gm and C7 are chord buttons only.
+  assert.match(abc, /^% accordion-tools-stradella-bass-chord$/m);
+  const mapped = mapAbcEventsToStradellaButtons(
+    generateStradella("96", 28, 2.3, "natural"),
+    abcEventsForStradellaSide(parsed.events),
+    parsed.keyTonicPitchClass,
+  );
+  assert.ok(mapped.every((event) => event.missingNotes.length === 0));
+  assert.deepEqual(
+    mapped.slice(0, 8).map((event) => event.buttons.map((button) => button.kind).join("+")),
+    [
+      "bass-root",
+      "chord-major",
+      "chord-major",
+      "bass-root",
+      "chord-major",
+      "chord-major",
+      "bass-root",
+      "chord-minor",
+    ],
+  );
 });

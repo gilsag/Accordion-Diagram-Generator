@@ -24,7 +24,7 @@ The examples include:
 - `katyusha.abc`
 - `easy-polka.abc` (Jean-Michel Bencetti; 2/4)
 - `un-gorro-de-lana.abc`
-- `tutaina.abc` (Germán Lozano's piano arrangement; 3/4, with tempo changes)
+- `tutaina.abc` (accordion version; 3/4, with tempo changes)
 
 ### Additional scores
 
@@ -34,7 +34,7 @@ The examples include:
 
 `happy-birthday.abc` follows the supplied F-major accordion score, with separate treble melody and Stradella bass/chord events, including F7, B-flat major, and a simultaneous F bass + F-major ending. Its 95 quarter-note BPM is an editable practice tempo; the image has no metronome marking.
 
-`tutaina.abc` is a two-staff piano arrangement by Germán Lozano, right hand in voice 1 and left hand in voice 2, so **Hands: Both** plays the melody on the treble and the left hand on the Stradella. It is in F major at 175 quarter-note BPM, slows to a held chord before the repeat and ends with four slow chords at a dotted-half note = 50, showing how [tempo changes](#playback) inside a tune are played.
+`tutaina.abc` is a two-staff accordion version: melody in voice 1, and in voice 2 single bass notes with the FM, Gm and C7 chord buttons written as upper notes (it uses the chord-marker comment described under [Stradella mode](#stradella-mode)). **Hands: Both** plays the melody on the treble and the left hand on the Stradella. It is in F major at 160 quarter-note BPM, slows to a held chord before the repeat and ends with four slow chords at a dotted-half note = 46, showing how [tempo changes](#playback) inside a tune are played.
 
 ### Cueca floreos
 

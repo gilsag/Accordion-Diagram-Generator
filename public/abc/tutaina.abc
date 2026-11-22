@@ -1,29 +1,33 @@
 X:1
 T:Tutaina
-T:Arreglo para piano
-C:Arreglista: Germán Lozano
+T:Versión para acordeón
 M:3/4
 L:1/4
-Q:1/4=175
+Q:1/4=160
 %%score { RH LH }
 V:RH clef=treble name="Mano derecha" snm="MD"
-V:LH clef=bass name="Mano izquierda" snm="MI"
+V:LH clef=bass name="Stradella" snm="MI"
 K:F
-% Compases 1-9
+%%MIDI program 21
+% Edición para acordeón de dos pentagramas. Sin atribución de autoría.
+% Los rótulos FM, Gm y C7 representan botones de acorde Stradella.
+% Las alturas escritas del acompañamiento son simbólicas, independientes del registro sonoro.
+% accordion-tools-stradella-bass-chord
+% Compases 1–9
 [V:RH] c F2 | F F G | A B2 | z3 | B c2 | c c B | A G F | z3 | c F2 |
-[V:LH] z F, [A,C] | [A,C] C, [A,C] | [A,C] G, [B,D] | [B,D] D, [B,D] | [B,D] C, [G,C] | [G,C] G,, [G,C] | [G,C] F,, [A,C] | [A,C] C, [A,C] | [A,C] F,, [A,C] |
-% Compases 10-18
-[V:RH] F F G | A B B | c d2 | d c2 | c c B | A G F | z [Q:1/2=24] [GBce]2 |: [Q:1/4=175] C C F- | F G A- |
-[V:LH] [A,C] ^F,, [A,C] | [A,C] G,, [B,D] | [B,D] B,, [B,D] | [B,D] C, [G,C] | [G,C] G,, [G,C] | [G,C] F,, [A,C] | z [C,C] z |: z z F,, | [A,C] [A,C] C, |
-% Compases 19-27
+[V:LH] z F,, "^FM" .F, | "^FM" .F, C, "^FM" .F, | "^FM" .F, F,, "^Gm" .G, | "^Gm" .G, D, "^Gm" .G, | "^Gm" .G, G,, "^C7" .C | "^C7" .C G,, "^C7" .C | "^C7" .C C, "^FM" .F, | "^FM" .F, C, "^FM" .F, | "^FM" .F, F,, "^FM" .F, |
+% Compases 10–18
+[V:RH] F F G | A B B | c d2 | d c2 | c c B | A G F | z [Q:1/2=22] [GBce]2 |: [Q:1/4=160] C C F- | F G A- |
+[V:LH] "^FM" .F, F,, "^FM" .F, | "^FM" .F, G,, "^Gm" .G, | "^Gm" .G, G,, "^Gm" .G, | "^Gm" .G, C, "^C7" .C | "^C7" .C G,, "^C7" .C | "^C7" .C F,, "^FM" .F, | z C, z |: z z F,, | "^FM" .F, "^FM" .F, C, |
+% Compases 19–27
 [V:RH] A G F- | F z z | F A c- | c c c- | c c d | c z z | c c d- | d c B- | B A B- |
-[V:LH] [A,C] [A,C] F,, | [A,C] [A,C] C, | [A,C] [A,C] F,, | [A,C] [A,C] C, | [A,C] [A,C] F,, | [A,C] [A,C] F,, | [A,C] ^F,, G,, | [B,D] [B,D] G,, | [B,D] [B,D] C, |
-% Compases 28-36
+[V:LH] "^FM" .F, "^FM" .F, F,, | "^FM" .F, "^FM" .F, F,, | "^FM" .F, "^FM" .F, F,, | "^FM" .F, "^FM" .F, F,, | "^FM" .F, "^FM" .F, F,, | "^FM" .F, "^FM" .F, F,, | "^FM" .F, "^FM" .F, F,, | "^Gm" .G, "^Gm" .G, G,, | "^Gm" .G, "^Gm" .G, G,, |
+% Compases 28–36
 [V:RH] B z z | c d c- | c B A- | "^rit." A G G | F2 z | G F E :| "^accel." c F2 | F F G | A B2 |
-[V:LH] [B,C] [B,C] C, | [B,C] [B,C] C, | [B,C] [B,C] C, | [B,C] [B,C] F,, | [A,C] [A,C] C, | [G,B,C] [G,B,C] [G,B,C] :| z F, [A,C] | [A,C] C, [A,C] | [A,C] G, [B,D] |
-% Compases 37-46
-[V:RH] [Q:1/4=175] z3 | B c2 | c c B | A G F | z3 | c F2 | F F G | A B B | c d2 | d c2 |
-[V:LH] [B,D] D, [B,D] | [B,D] C, [G,C] | [G,C] G,, [G,C] | [G,C] F,, [A,C] | [A,C] C, [A,C] | [A,C] F,, [A,C] | [A,C] ^F,, [A,C] | [A,C] G,, [B,D] | [B,D] B,, [B,D] | [B,D] C, [G,C] |
-% Compases 47-57 (incluidos los compases vacios del original)
-[V:RH] c c B | A G F | [Q:3/4=50] [GBce]3 | [FB^cf]3 | [GB^cg]3 | [Acfa]3 | Z |] Z | Z | Z | Z |]
-[V:LH] [G,C] G,, [G,C] | [G,C] F,, [A,C] | C,3 | B,,3 | B,,3 | F,,3 | Z |] Z | Z | Z | Z |]
+[V:LH] "^C7" .C "^C7" .C C, | "^C7" .C "^C7" .C C, | "^C7" .C "^C7" .C C, | "^C7" .C "^C7" .C C, | "^FM" .F, "^FM" .F, F,, | "^C7" .C "^C7" .C C, :| z F,, "^FM" .F, | "^FM" .F, F,, "^FM" .F, | "^FM" .F, G,, "^Gm" .G, |
+% Compases 37–46
+[V:RH] [Q:1/4=160] z3 | B c2 | c c B | A G F | z3 | c F2 | F F G | A B B | c d2 | d c2 |
+[V:LH] "^Gm" .G, G,, "^Gm" .G, | "^Gm" .G, C, "^C7" .C | "^C7" .C C, "^C7" .C | "^C7" .C F,, "^FM" .F, | "^FM" .F, F,, "^FM" .F, | "^FM" .F, F,, "^FM" .F, | "^FM" .F, F,, "^FM" .F, | "^FM" .F, G,, "^Gm" .G, | "^Gm" .G, G,, "^Gm" .G, | "^Gm" .G, C, "^C7" .C |
+% Compases 47–52
+[V:RH] c c B | A G F | [Q:3/4=46] [GBce]3 | [FB^cf]3 | [GB^cg]3 | [Acfa]3 |]
+[V:LH] "^C7" .C C, "^C7" .C | "^C7" .C F,, "^FM" .F, | C, "^C7" .C z | C, "^C7" .C z | C, "^C7" .C z | F,, "^FM" .F,2 |]
