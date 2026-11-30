@@ -101,6 +101,8 @@ In Stradella mode, the ABC Player supports these mapping modes. If the ABC file 
 - **Chord symbols only**: maps quoted ABC chord symbols to Stradella chord-button recipes.
 - **Bass notes + chord symbols**: combines written ABC bass notes with quoted chord-symbol accompaniment. This is the default Stradella ABC mapping.
 
+Most pitches have two bass buttons, a fundamental and a counterbass in another column. A written bass note gets the one nearest the chord it belongs to: the chord labelled on that note, on the note right after it (as in `A,, "A7"A,`), or most recently before it. So in F major, `D,2 "Dm"D,2` plays the fundamental D beside the Dm button rather than the counterbass D four columns away, and the third of a major chord lands on that chord's counterbass. Without chord labels, notes are placed near the key's tonic, and notes written together as a bass chord stay a compact group.
+
 ### Accordion bass-staff shorthand
 
 For scores that use a **single written pitch to represent a whole preset chord button**, add the exact comment `% accordion-tools-stradella-bass-chord` to the ABC header. In voice 2 (bass clef), notes **on or above D3**, the bass staff middle line, are then interpreted as chord-button markers; lower notes remain single bass notes. Put a quoted chord symbol on the first upper note at each harmony change (for example, `A,, "Am"A, E,, A,`). Subsequent upper markers reuse that chord quality until another chord label occurs. The chord marker's written pitch positions it on the staff; it does **not** become an additional sounded bass note. This is an opt-in notation convention; ordinary ABC notation continues to use literal pitches and standard chord symbols.

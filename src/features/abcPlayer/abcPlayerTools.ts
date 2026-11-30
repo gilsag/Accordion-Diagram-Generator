@@ -1049,6 +1049,34 @@ function chooseStradellaBassButton(
   })[0];
 }
 
+/** The root of the chord each event belongs to: its own chord symbol; else
+ * the symbol on the event right after it, as in a bass-then-chord pattern
+ * ("C, "C"C A,, "A7"A,", where A,, is the bass of A7); else the latest symbol
+ * before it; else, before the first symbol, the first one. */
+function harmonyRoots(events: AbcEvent[]): (string | undefined)[] {
+  const rootOf = (event: AbcEvent | undefined) => event?.chordSymbols[0]?.root;
+  let current = rootOf(events.find((event) => event.chordSymbols.length > 0));
+  return events.map((event, index) => {
+    const own = rootOf(event);
+    if (own) {
+      current = own;
+      return own;
+    }
+    const next = events[index + 1];
+    const nextFollowsDirectly =
+      next !== undefined &&
+      Math.abs(next.startBeat - (event.startBeat + event.durationBeats)) < 1e-6;
+    return (nextFollowsDirectly ? rootOf(next) : undefined) ?? current;
+  });
+}
+
+/** Bass notes go to the nearest button of that pitch. For a single bass note
+ * "near" is measured from the fundamental bass of the chord it belongs to
+ * (its column holds the chord buttons), so a D under Dm is the fundamental D
+ * beside the Dm button, not a counterbass D four columns away. Without chord
+ * symbols, and for notes written together as a bass chord (kept as a compact
+ * group), it is measured from the key's tonic. Staying close to the previous
+ * bass counts too, less strongly. */
 export function mapAbcEventsToStradellaBassButtons(
   buttons: DiagramButton[],
   events: AbcEvent[],
@@ -1057,10 +1085,17 @@ export function mapAbcEventsToStradellaBassButtons(
   const bassButtons = buttons.filter(
     (button) => button.kind === "bass-root" || button.kind === "bass-counterbass",
   );
-  const rootReference = chooseStradellaRootReference(bassButtons, preferredRootPitchClass);
-  let previous: DiagramButton | undefined = rootReference;
+  const keyReference = chooseStradellaRootReference(bassButtons, preferredRootPitchClass);
+  const harmonyReferences = harmonyRoots(events).map((root) =>
+    root
+      ? bassButtons.find((button) => button.kind === "bass-root" && button.pitchClass === root)
+      : undefined,
+  );
+  let previous: DiagramButton | undefined = keyReference;
 
-  return events.map((event) => {
+  return events.map((event, eventIndex) => {
+    const rootReference =
+      event.notes.length === 1 ? (harmonyReferences[eventIndex] ?? keyReference) : keyReference;
     const eventButtons: DiagramButton[] = [];
     const missingNotes: string[] = [];
     const usedIds = new Set<string>();
