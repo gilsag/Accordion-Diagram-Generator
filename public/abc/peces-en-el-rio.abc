@@ -1,0 +1,21 @@
+X:1
+T:Peces en el Río
+T:Villancico – acordeón Stradella
+M:2/4
+L:1/8
+Q:1/4=120
+%%score { RH LH }
+V:RH clef=treble name="Melodía" snm="MD"
+V:LH clef=bass name="Bajos Stradella" snm="MI"
+K:F
+%%MIDI program 21
+[V:RH] z D/2 E/2 | F F F F | F2 F F | G F G F | E3 E/2 F/2 | G G G F | E2 E D
+[V:LH] z2 | D,2 "^Dm" .D,2 | D,2 "^Dm" .D,2 | D,2 "^Dm" .D,2 | A,,2 "^A7" .A,,2 | A,,2 "^A7" .A,,2 | A,,2 "^A7" .A,,2
+[V:RH] | ^C D E F | D D3 | F2 F F | F2 F F | G F G F | E3 E/2 F/2 | G G G F
+[V:LH] | A,,2 "^A7" .A,,2 | D,2 "^Dm" .D,2 | D,2 "^Dm" .D,2 | D,2 "^Dm" .D,2 | D,2 "^Dm" .D,2 | A,,2 "^A7" .A,,2 | A,,2 "^A7" .A,,2
+[V:RH] | E2 E D | ^C D E F | D D3 |: F2 F F | F2 E D | E D E D | A,4
+[V:LH] | A,,2 "^A7" .A,,2 | A,,2 "^A7" .A,,2 | D,2 "^Dm" .D,2 |: D,2 "^Dm" .D,2 | D,2 "^Dm" .D,2 | D,2 "^Dm" .D,2 | A,,2 "^A7" .A,,2
+[V:RH] | G2 G G | G2 F E | F3 E | D4 :| z3 D/2 E/2 | F F F F | F2 F F
+[V:LH] | A,,2 "^A7" .A,,2 | A,,2 "^A7" .A,,2 | D,2 "^Dm" .D,2 | D,2 "^Dm" .D,2 :| D,2 "^Dm" .D,2 | D,2 "^Dm" .D,2 | D,2 "^Dm" .D,2
+[V:RH] | G F G F | E3 E/2 F/2 | G G G F | "^rit." E2 E D | ^C D E F | [Q:1/4=60] D4- | D4 ||
+[V:LH] | D,2 "^Dm" .D,2 | A,,2 "^A7" .A,,2 | A,,2 "^A7" .A,,2 | A,,2 "^A7" .A,,2 | A,,2 "^A7" .A,,2 | "^Dm" D,4- | D,4 ||

@@ -730,6 +730,13 @@ type ProgressionPlaybackCallbacks = {
   onDone?: () => void;
 };
 
+/** A melody played on the treble over a progression, in its beats. */
+export type ProgressionMelodyPlayback = {
+  startBeat: number;
+  durationBeats: number;
+  notes: { pitchClass: string; octave: number }[];
+}[];
+
 /**
  * Plays optimized Stradella realizations with a small set of idiomatic rhythm
  * patterns. A caller may supply the exact pulse plan used for score notation.
@@ -743,9 +750,16 @@ export function playButtonRhythmProgression(
   callbacks: ProgressionPlaybackCallbacks = {},
   bassOverrides: DiagramButton[][] = [],
   pulseOverrides?: DiagramButton[][][],
+  extras: {
+    /** Treble notes over the chords, timed in the progression's beats. */
+    melody?: ProgressionMelodyPlayback;
+    /** False for the second and later passes of a loop. */
+    countIn?: boolean;
+  } = {},
 ) {
   if (!options.enabled || combinations.length === 0) return;
   stopAllSound();
+  if (extras.countIn === false) options = { ...options, countIn: false };
 
   const beatMs = Math.max(240, 60000 / Math.max(20, options.sequenceTempoBpm));
   const beatsPerChord =
@@ -806,6 +820,20 @@ export function playButtonRhythmProgression(
   });
 
   const totalDuration = combinations.length * beatsPerChord * beatMs;
+  for (const note of extras.melody ?? []) {
+    const offsetMs = note.startBeat * beatMs;
+    if (offsetMs >= totalDuration) continue;
+    const durationMs =
+      Math.min(note.durationBeats * beatMs, totalDuration - offsetMs) * options.articulation;
+    scheduleAtAudioOffset(ports, origin, offsetMs, (when) =>
+      playNotes(
+        note.notes.map((pitch) => ({ ...pitch, side: "treble" as const })),
+        options,
+        0,
+        { at: when, durationMs },
+      ),
+    );
+  }
   const doneTimeout = window.setTimeout(
     () => {
       callbacks.onActiveButtons?.([], Math.max(0, combinations.length - 1));

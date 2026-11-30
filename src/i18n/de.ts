@@ -971,7 +971,9 @@ export const DE: Record<TranslationKey, string> = {
     "Erlaubt konservative Reduktionen, wenn ein vollständiger Akkord mit den verfügbaren Stradella-Knöpfen nicht spielbar ist. Die Akkordfolge behält die charakteristischen Akkordtöne bei.",
   "ui.nominalGapFilter": "Mindestabstand nominaler Töne",
   "ui.nominalGapFilterHelp":
-    "Filtert Realisierungen nach Abständen zwischen benachbarten, unterschiedlichen nominalen Tönen der eingestellten Register. Alle Abstände zulassen, Halbtonabstände oder Ein- und Zweihalbtonabstände ausschließen. Unisono-Dopplungen zählen nicht.",
+    "Filtert Realisierungen nach Abständen zwischen benachbarten, unterschiedlichen nominalen Tönen der eingestellten Register. Alle Abstände zulassen, Halbtonabstände oder Ein- und Zweihalbtonabstände ausschließen. Unisono-Dopplungen zählen nicht. Es verändert keine Lage: Es überspringt Lagen mit engen Tönen und zeigt andere, die Töne in ein anderes Register legen können.",
+  "ui.hiddenBySpacingOne": "Der Abstandsfilter blendet 1 weitere Möglichkeit aus.",
+  "ui.hiddenBySpacingMany": "Der Abstandsfilter blendet {count} weitere Möglichkeiten aus.",
   "ui.nominalGapAllowAll": "Alle Abstände erlauben",
   "ui.nominalGapNoSemitone": "Halbtonabstände ausschließen",
   "ui.nominalGapNoWholeTone": "Abstände von 1–2 Halbtönen ausschließen",
@@ -1028,6 +1030,16 @@ export const DE: Record<TranslationKey, string> = {
     "Wählt Knöpfe aus, fügt Fingersätze hinzu, nimmt Sequenzen auf und schreibt Notizen.",
   "tools.summary.harmonyExplorer":
     "Zeigt, wie Akkorde und Tonleitern auf dem Harmoniekreis zusammenhängen.",
+  "ui.progressionMovingVoices": "Bewegt sich:",
+  "ui.progressionCompareFor": "Möglichkeiten für {chord} vergleichen",
+  "ui.progressionComparing":
+    "{chord} wird verglichen. Die anderen Akkorde bleiben, wie sie sind. Mit ← → probierst du jede Möglichkeit aus; Abspielen wiederholt ihn mit dem Akkord davor und den zwei danach.",
+  "ui.progressionCompareDone": "Fertig",
+  "ui.progressionMelody": "Melodie (ABC)",
+  "ui.progressionMelodyHelp":
+    "Töne, die im Diskant über den Akkorden erklingen, ein Takt pro Akkord in der Taktart des Rhythmus: 2/4 für Humtata, 3/4 für Walzer, 4/4 für Marsch, 1/4 wenn alle Knöpfe zusammen klingen. Die Einheit ist die Achtelnote, A2 ist also eine Viertelnote. Mit eigenen K:- und L:-Zeilen wählst du Tonart und Einheit. Bleibt für diese Sitzung erhalten, wie die Akkorde.",
+  "ui.progressionMelodyMeter": "Ein Takt pro Akkord, im {meter}-Takt. Beispiel: F2 A2 | G4 |",
+  "ui.progressionMelodyError": "Die Melodie konnte nicht gelesen werden: {error}",
   "ui.progressionShowPath": "Weg im Diagramm anzeigen",
   "ui.loadingSounds": "Klänge werden geladen…",
   "ui.playbackBarHint": "Abspielen, Pause und Stopp über die Leiste unter dem Diagramm.",

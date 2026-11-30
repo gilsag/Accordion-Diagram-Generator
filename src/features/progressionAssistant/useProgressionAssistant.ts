@@ -49,7 +49,24 @@ export function useHarmonyProgressionState() {
   const harmonyProgressionNotationRef = useRef<HTMLDivElement | null>(null);
   // Session-only: draw the plan's path (numbered steps) on the diagram. Off by default.
   const [progressionPathVisible, setProgressionPathVisible] = useState(false);
+  // Compare this chord: the chord whose options are being compared, and the
+  // realization every other chord had when the comparison began, so they stay
+  // put while its options change. Session-only.
+  const [harmonyProgressionCompareId, setHarmonyProgressionCompareId] = useState<string | null>(
+    null,
+  );
+  const [harmonyProgressionCompareFrozenKeys, setHarmonyProgressionCompareFrozenKeys] = useState<
+    Record<string, string>
+  >({});
+  // A melody heard over the progression, in ABC. Session-only, like the chords.
+  const [harmonyProgressionMelody, setHarmonyProgressionMelody] = useState("");
   return {
+    harmonyProgressionCompareId,
+    setHarmonyProgressionCompareId,
+    harmonyProgressionCompareFrozenKeys,
+    setHarmonyProgressionCompareFrozenKeys,
+    harmonyProgressionMelody,
+    setHarmonyProgressionMelody,
     progressionPathVisible,
     setProgressionPathVisible,
     harmonyProgression,
@@ -82,6 +99,8 @@ export function useHarmonyProgressionState() {
   };
 }
 
+const NO_KEYS: Record<string, string> = {};
+
 /** Optimization always uses a generated Stradella manual even if the workspace
  * currently displays treble or Harmony. The original physical button identity,
  * ranked realization and note/playback distinction are not rewritten here.
@@ -103,6 +122,8 @@ export function useHarmonyProgressionResults({
   setHarmonyProgressionNoteStepId,
   harmonyProgressionActiveButtonIds,
   harmonyProgressionPulseSilent,
+  harmonyProgressionCompareId = null,
+  harmonyProgressionCompareFrozenKeys = NO_KEYS,
   activeToolSection,
   progressionSearch,
 }: Pick<
@@ -118,16 +139,22 @@ export function useHarmonyProgressionResults({
   | "setHarmonyProgressionNoteStepId"
   | "harmonyProgressionActiveButtonIds"
   | "harmonyProgressionPulseSilent"
-> & {
-  basses: BassCount;
-  buttonSize: number;
-  spacing: number;
-  stradellaAccidental: AccidentalMode;
-  diagramVerticalSpacing: number;
-  activeToolSection: string | null;
-  /** Chord Finder limits, register model and bass rules shared with each chord's search. */
-  progressionSearch: ProgressionSearchSettings;
-}) {
+> &
+  Partial<
+    Pick<
+      ReturnType<typeof useHarmonyProgressionState>,
+      "harmonyProgressionCompareId" | "harmonyProgressionCompareFrozenKeys"
+    >
+  > & {
+    basses: BassCount;
+    buttonSize: number;
+    spacing: number;
+    stradellaAccidental: AccidentalMode;
+    diagramVerticalSpacing: number;
+    activeToolSection: string | null;
+    /** Chord Finder limits, register model and bass rules shared with each chord's search. */
+    progressionSearch: ProgressionSearchSettings;
+  }) {
   /* Harmony progression optimization always targets the Stradella manual, even
      while the Harmony workspace is visible or the treble side was last active. */
   const harmonyProgressionStradellaButtons = useMemo(
@@ -171,17 +198,32 @@ export function useHarmonyProgressionResults({
     setHarmonyProgressionRealizationKeys,
   ]);
 
-  const validPinnedKeys = useMemo(
-    () =>
+  const validPinnedKeys = useMemo(() => {
+    const valid = (keys: Record<string, string>) =>
       Object.fromEntries(
-        Object.entries(harmonyProgressionRealizationKeys).filter(([id, key]) =>
+        Object.entries(keys).filter(([id, key]) =>
           (harmonyProgressionRealizationOptions[id] ?? []).some(
             ({ result }) => progressionRealizationKey(result) === key,
           ),
         ),
-      ),
-    [harmonyProgressionRealizationKeys, harmonyProgressionRealizationOptions],
-  );
+      );
+    // While a chord is compared, the others keep the realization they had
+    // when the comparison began; one chosen with the arrows since then wins.
+    const frozen =
+      harmonyProgressionCompareId === null
+        ? {}
+        : Object.fromEntries(
+            Object.entries(harmonyProgressionCompareFrozenKeys).filter(
+              ([id]) => id !== harmonyProgressionCompareId,
+            ),
+          );
+    return valid({ ...frozen, ...harmonyProgressionRealizationKeys });
+  }, [
+    harmonyProgressionRealizationKeys,
+    harmonyProgressionRealizationOptions,
+    harmonyProgressionCompareId,
+    harmonyProgressionCompareFrozenKeys,
+  ]);
 
   const harmonyProgressionPlan = useMemo(
     () =>

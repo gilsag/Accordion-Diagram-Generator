@@ -975,7 +975,9 @@ export const IT: Record<TranslationKey, string> = {
     "Consente riduzioni conservative quando l’accordo completo non può essere eseguito con i pulsanti Stradella disponibili. La progressione mantiene le note caratterizzanti dell’accordo.",
   "ui.nominalGapFilter": "Distanza minima tra note nominali",
   "ui.nominalGapFilterHelp":
-    "Filtra le realizzazioni in base agli intervalli tra note nominali distinte e adiacenti nei registri configurati. Consente tutti gli intervalli, esclude 1 semitono oppure 1–2 semitoni. I raddoppi all’unisono sono ignorati.",
+    "Filtra le realizzazioni in base agli intervalli tra note nominali distinte e adiacenti nei registri configurati. Consente tutti gli intervalli, esclude 1 semitono oppure 1–2 semitoni. I raddoppi all’unisono sono ignorati. Non modifica una disposizione: salta quelle con note vicine e ne mostra altre, che possono spostare note in un altro registro.",
+  "ui.hiddenBySpacingOne": "Il filtro degli intervalli nasconde 1 altra opzione.",
+  "ui.hiddenBySpacingMany": "Il filtro degli intervalli nasconde altre {count} opzioni.",
   "ui.nominalGapAllowAll": "Consenti tutti gli intervalli",
   "ui.nominalGapNoSemitone": "Escludi intervalli di 1 semitono",
   "ui.nominalGapNoWholeTone": "Escludi intervalli di 1–2 semitoni",
@@ -1033,6 +1035,16 @@ export const IT: Record<TranslationKey, string> = {
     "Seleziona pulsanti, aggiunge diteggiature, registra sequenze e scrive note.",
   "tools.summary.harmonyExplorer":
     "Mostra come accordi e scale si relazionano sul cerchio armonico.",
+  "ui.progressionMovingVoices": "Si muove:",
+  "ui.progressionCompareFor": "Confronta le opzioni per {chord}",
+  "ui.progressionComparing":
+    "Confronto di {chord}. Gli altri accordi restano come sono. Usa ← → su di esso per provare ogni opzione; Riproduci lo ripete in loop con l’accordo precedente e i due successivi.",
+  "ui.progressionCompareDone": "Fatto",
+  "ui.progressionMelody": "Melodia (ABC)",
+  "ui.progressionMelodyHelp":
+    "Note da ascoltare al canto sopra gli accordi, una battuta per accordo nel tempo del ritmo: 2/4 per oom-pah, 3/4 per il valzer, 4/4 per la marcia, 1/4 quando tutti i bottoni suonano insieme. L’unità è la croma, quindi A2 è una semiminima. Aggiungi le tue righe K: e L: per scegliere tonalità e unità. Resta per questa sessione, come gli accordi.",
+  "ui.progressionMelodyMeter": "Una battuta per accordo, in {meter}. Esempio: F2 A2 | G4 |",
+  "ui.progressionMelodyError": "Impossibile leggere la melodia: {error}",
   "ui.progressionShowPath": "Mostra il percorso sul diagramma",
   "ui.loadingSounds": "Caricamento dei suoni…",
   "ui.playbackBarHint": "Riproduci, metti in pausa e ferma con la barra sotto il diagramma.",

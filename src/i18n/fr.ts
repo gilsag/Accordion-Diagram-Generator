@@ -976,7 +976,9 @@ export const FR: Record<TranslationKey, string> = {
     "Autorise les réductions prudentes quand un accord complet est injouable avec les boutons Stradella disponibles. Les notes définissant l’accord sont conservées.",
   "ui.nominalGapFilter": "Écart minimal entre notes nominales",
   "ui.nominalGapFilterHelp":
-    "Filtre les réalisations selon les intervalles entre notes nominales distinctes adjacentes des registres configurés. Autoriser tous les écarts, exclure un demi-ton ou exclure un et deux demi-tons. Les doublures à l’unisson sont ignorées.",
+    "Filtre les réalisations selon les intervalles entre notes nominales distinctes adjacentes des registres configurés. Autoriser tous les écarts, exclure un demi-ton ou exclure un et deux demi-tons. Les doublures à l’unisson sont ignorées. Il ne modifie pas une disposition : il écarte celles qui ont des notes serrées et en montre d’autres, qui peuvent placer des notes dans un autre registre.",
+  "ui.hiddenBySpacingOne": "Le filtre d’écart masque 1 option de plus.",
+  "ui.hiddenBySpacingMany": "Le filtre d’écart masque {count} options de plus.",
   "ui.nominalGapAllowAll": "Autoriser tous les écarts",
   "ui.nominalGapNoSemitone": "Exclure les écarts de 1 demi-ton",
   "ui.nominalGapNoWholeTone": "Exclure les écarts de 1–2 demi-tons",
@@ -1035,6 +1037,16 @@ export const FR: Record<TranslationKey, string> = {
     "Sélectionne des boutons, ajoute des doigtés, enregistre des séquences et écrit des notes.",
   "tools.summary.harmonyExplorer":
     "Montre les relations entre accords et gammes sur le cercle harmonique.",
+  "ui.progressionMovingVoices": "Mouvement :",
+  "ui.progressionCompareFor": "Comparer les options pour {chord}",
+  "ui.progressionComparing":
+    "Comparaison de {chord}. Les autres accords restent tels quels. Utilisez ← → sur lui pour essayer chaque option ; Lecture le joue en boucle avec l’accord précédent et les deux suivants.",
+  "ui.progressionCompareDone": "Terminé",
+  "ui.progressionMelody": "Mélodie (ABC)",
+  "ui.progressionMelodyHelp":
+    "Notes jouées au chant au-dessus des accords, une mesure par accord dans la mesure du rythme : 2/4 pour oom-pah, 3/4 pour la valse, 4/4 pour la marche, 1/4 quand tous les boutons jouent ensemble. L’unité est la croche, donc A2 est une noire. Ajoutez vos propres lignes K: et L: pour choisir la tonalité et l’unité. Conservée pendant cette session, comme les accords.",
+  "ui.progressionMelodyMeter": "Une mesure par accord, en {meter}. Exemple : F2 A2 | G4 |",
+  "ui.progressionMelodyError": "La mélodie n’a pas pu être lue : {error}",
   "ui.progressionShowPath": "Afficher le parcours sur le diagramme",
   "ui.loadingSounds": "Chargement des sons…",
   "ui.playbackBarHint": "Lecture, pause et arrêt avec la barre sous le diagramme.",

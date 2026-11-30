@@ -31,6 +31,8 @@ type StradellaChordFinderPanelProps = {
   bassButtonFallback?: boolean;
   /** The wider hand span used to keep the bass on a bass button, or null. */
   reachExtendedTo?: number | null;
+  /** Options the spacing filter left out; the panel offers to show them. */
+  hiddenBySpacing?: number;
   /** The requested bass must sound on a bass or counterbass button. */
   requestedBassOnBassButton: boolean;
   onRequestedBassOnBassButtonChange: (value: boolean) => void;
@@ -77,6 +79,7 @@ export function StradellaChordFinderPanel({
   rootFallback = false,
   bassButtonFallback = false,
   reachExtendedTo = null,
+  hiddenBySpacing = 0,
   requestedBassOnBassButton,
   onRequestedBassOnBassButtonChange,
   mode,
@@ -358,6 +361,20 @@ export function StradellaChordFinderPanel({
             <option value={3}>{t("ui.nominalGapNoWholeTone")}</option>
           </select>
         </label>
+        {isActive && hiddenBySpacing > 0 && (
+          <p className="hint spacing-hidden" role="status">
+            {hiddenBySpacing === 1
+              ? t("ui.hiddenBySpacingOne")
+              : t("ui.hiddenBySpacingMany", { count: hiddenBySpacing })}{" "}
+            <button
+              type="button"
+              className="small-button"
+              onClick={() => onMinimumNominalGapChange(0)}
+            >
+              {t("ui.nominalGapAllowAll")}
+            </button>
+          </p>
+        )}
 
         {isActive && realizations.some((candidate) => candidate.playable) && (
           <button

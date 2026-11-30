@@ -967,7 +967,9 @@ export const PT: Record<TranslationKey, string> = {
     "Permite reduções conservadoras quando o acorde completo não pode ser executado com os botões Stradella disponíveis. A progressão mantém as notas características do acorde.",
   "ui.nominalGapFilter": "Intervalo mínimo entre notas nominais",
   "ui.nominalGapFilterHelp":
-    "Filtra realizações pelos intervalos entre notas nominais distintas e adjacentes nos registros configurados. Permite todos, exclui 1 semitom ou exclui 1–2 semitons. Duplicações em uníssono não contam.",
+    "Filtra realizações pelos intervalos entre notas nominais distintas e adjacentes nos registros configurados. Permite todos, exclui 1 semitom ou exclui 1–2 semitons. Duplicações em uníssono não contam. Não altera uma disposição: ignora as que têm notas próximas e mostra outras, que podem levar notas para outro registro.",
+  "ui.hiddenBySpacingOne": "O filtro de intervalos oculta mais 1 opção.",
+  "ui.hiddenBySpacingMany": "O filtro de intervalos oculta mais {count} opções.",
   "ui.nominalGapAllowAll": "Permitir todos os intervalos",
   "ui.nominalGapNoSemitone": "Excluir intervalos de 1 semitom",
   "ui.nominalGapNoWholeTone": "Excluir intervalos de 1–2 semitons",
@@ -1025,6 +1027,16 @@ export const PT: Record<TranslationKey, string> = {
     "Seleciona botões, adiciona dedilhados, grava sequências e escreve notas.",
   "tools.summary.harmonyExplorer":
     "Mostra como acordes e escalas se relacionam no círculo harmônico.",
+  "ui.progressionMovingVoices": "Movimento:",
+  "ui.progressionCompareFor": "Comparar as opções de {chord}",
+  "ui.progressionComparing":
+    "Comparando {chord}. Os outros acordes ficam como estão. Use ← → nele para testar cada opção; Tocar repete em loop com o acorde anterior e os dois seguintes.",
+  "ui.progressionCompareDone": "Concluído",
+  "ui.progressionMelody": "Melodia (ABC)",
+  "ui.progressionMelodyHelp":
+    "Notas ouvidas no teclado sobre os acordes, um compasso por acorde no compasso do ritmo: 2/4 para oom-pah, 3/4 para valsa, 4/4 para marcha, 1/4 quando todos os botões tocam juntos. A unidade é a colcheia, então A2 é uma semínima. Adicione suas próprias linhas K: e L: para escolher a tonalidade e a unidade. Mantida nesta sessão, como os acordes.",
+  "ui.progressionMelodyMeter": "Um compasso por acorde, em {meter}. Exemplo: F2 A2 | G4 |",
+  "ui.progressionMelodyError": "Não foi possível ler a melodia: {error}",
   "ui.progressionShowPath": "Mostrar percurso no diagrama",
   "ui.loadingSounds": "Carregando sons…",
   "ui.playbackBarHint": "Toque, pause e pare com a barra abaixo do diagrama.",

@@ -44,6 +44,9 @@ const fixtures = vi.hoisted(() => {
   return { calls, selected, visualGuide, alt, candidates, fallback, search };
 });
 const { calls, selected, visualGuide, alt, candidates, fallback, search } = fixtures;
+/** The searches with the spacing filter; with one set, each shown search is
+ * repeated once without it to count the options it hides. */
+const filteredCalls = () => calls.filter(([name, args]) => name !== "many" || args[9] !== 0);
 vi.mock("./stradellaChordFinderTools", async (original) => {
   const { calls, candidates, fallback, search } = fixtures;
   return {
@@ -152,12 +155,20 @@ test("Requested bass tries one step more reach, then falls back from bass button
   };
   let result = results(selection);
   assert.deepEqual(
-    calls.at(-1),
+    calls.at(-2),
     [
       "many",
       [buttons, "E", "minor7", "bass-and-chords", false, 4, 5.5, "G", registerModel, 2, true],
     ],
     "Finder parameters, order, exact instrument object and bass-button rule forwarded",
+  );
+  assert.deepEqual(
+    calls.at(-1),
+    [
+      "many",
+      [buttons, "E", "minor7", "bass-and-chords", false, 4, 5.5, "G", registerModel, 0, true],
+    ],
+    "With a spacing filter, the same search without it counts the hidden options",
   );
   assert.strictEqual(result.stradellaChordFinderRealizations, candidates);
   assert.strictEqual(result.stradellaChordFinderResult, candidates[1]);
@@ -229,7 +240,7 @@ test("Requested bass tries one step more reach, then falls back from bass button
     pendingProgressionRealizationKey: null,
   });
   assert.deepEqual(
-    calls.map(([, args]) => [args[7], args[10]]),
+    filteredCalls().map(([, args]) => [args[7], args[10]]),
     [
       ["E", true],
       ["E", false],
@@ -248,7 +259,7 @@ test("Requested bass tries one step more reach, then falls back from bass button
     stradellaChordFinderRootPreferred: false,
     pendingProgressionRealizationKey: null,
   });
-  assert.equal(calls.length, 2, "an explicit bass only relaxes the bass-button rule");
+  assert.equal(filteredCalls().length, 2, "an explicit bass only relaxes the bass-button rule");
   assert.equal(result.stradellaChordFinderRootFallback, false);
   assert.equal(result.stradellaChordFinderEffectiveRequestedBass, "E");
   // When only the bass-button rule fails, the requested bass is kept as the lowest note.
@@ -261,7 +272,7 @@ test("Requested bass tries one step more reach, then falls back from bass button
     pendingProgressionRealizationKey: null,
   });
   assert.deepEqual(
-    calls.map(([, args]) => [args[7], args[10]]),
+    filteredCalls().map(([, args]) => [args[7], args[10]]),
     [
       ["E", true],
       ["E", false],
@@ -282,7 +293,7 @@ test("Requested bass tries one step more reach, then falls back from bass button
     pendingProgressionRealizationKey: null,
   });
   assert.deepEqual(
-    calls.map(([, args]) => [args[7], args[10], args[6]]),
+    filteredCalls().map(([, args]) => [args[7], args[10], args[6]]),
     [
       ["E", true, 4.3],
       ["E", true, 5.5],

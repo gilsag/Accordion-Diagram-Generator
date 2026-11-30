@@ -1,5 +1,6 @@
 import { createToolContext } from "../../app/tools/createToolContext";
 import type { ProgressionSearchSettings } from "./engine/progression";
+import type { MovingVoice } from "./engine/movingVoices";
 import type {
   useHarmonyProgressionResults,
   useHarmonyProgressionState,
@@ -22,6 +23,16 @@ export type ProgressionAssistantOutput = ReturnType<typeof useHarmonyProgression
      * results panel or its notes button. */
     previewHarmonyProgressionStepOnStradella(index: number): void;
     progressionSearch: ProgressionSearchSettings;
+    /** Compare this chord: hold the other chords as they are now. */
+    startComparing(id: string): void;
+    /** Done: the compared chord keeps its option; the others follow the plan. */
+    stopComparing(): void;
+    /** The compared chord's next or previous option, without stopping the loop. */
+    stepComparedRealization(direction: -1 | 1): void;
+    /** Why the typed melody could not be read, or null. */
+    harmonyProgressionMelodyError: string | null;
+    /** Per step, the notes that moved into it by a semitone or a tone. */
+    harmonyProgressionMovingVoices: MovingVoice[][];
   };
 export const [ProgressionAssistantOutputContext, useProgressionAssistantOutput] =
   createToolContext<ProgressionAssistantOutput>("useProgressionAssistantOutput");

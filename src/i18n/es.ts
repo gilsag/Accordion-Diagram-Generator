@@ -979,7 +979,9 @@ export const ES: Record<TranslationKey, string> = {
     "Permite reducciones conservadoras cuando no es posible tocar un acorde completo con los botones Stradella disponibles. Se conservan las notas que definen el acorde.",
   "ui.nominalGapFilter": "Separación mínima entre notas nominales",
   "ui.nominalGapFilterHelp":
-    "Filtra realizaciones por la separación entre notas nominales distintas y adyacentes, según los registros configurados. Permitir todas, excluir intervalos de 1 semitono o excluir los de 1–2 semitonos. Las duplicaciones al unísono no cuentan.",
+    "Filtra realizaciones por la separación entre notas nominales distintas y adyacentes, según los registros configurados. Permitir todas, excluir intervalos de 1 semitono o excluir los de 1–2 semitonos. Las duplicaciones al unísono no cuentan. No modifica una disposición: omite las que tienen notas cercanas y muestra otras, que pueden llevar notas a otro registro.",
+  "ui.hiddenBySpacingOne": "El filtro de separación oculta 1 opción más.",
+  "ui.hiddenBySpacingMany": "El filtro de separación oculta {count} opciones más.",
   "ui.nominalGapAllowAll": "Permitir todas las distancias",
   "ui.nominalGapNoSemitone": "Excluir distancias de 1 semitono",
   "ui.nominalGapNoWholeTone": "Excluir distancias de 1 y 2 semitonos",
@@ -1038,6 +1040,16 @@ export const ES: Record<TranslationKey, string> = {
     "Selecciona botones, añade digitaciones, graba secuencias y escribe notas.",
   "tools.summary.harmonyExplorer":
     "Muestra cómo se relacionan acordes y escalas en el círculo armónico.",
+  "ui.progressionMovingVoices": "Se mueve:",
+  "ui.progressionCompareFor": "Comparar las opciones de {chord}",
+  "ui.progressionComparing":
+    "Comparando {chord}. Los demás acordes no cambian. Usa ← → en él para probar cada opción; Reproducir lo repite en bucle con el acorde anterior y los dos siguientes.",
+  "ui.progressionCompareDone": "Listo",
+  "ui.progressionMelody": "Melodía (ABC)",
+  "ui.progressionMelodyHelp":
+    "Notas que se oyen en los tiples sobre los acordes, un compás por acorde en el compás del ritmo: 2/4 para oom-pah, 3/4 para vals, 4/4 para marcha, 1/4 cuando todos los botones suenan juntos. La unidad es la corchea, así que A2 es una negra. Añade tus propias líneas K: y L: para elegir la tonalidad y la unidad. Se conserva durante esta sesión, como los acordes.",
+  "ui.progressionMelodyMeter": "Un compás por acorde, en {meter}. Ejemplo: F2 A2 | G4 |",
+  "ui.progressionMelodyError": "No se pudo leer la melodía: {error}",
   "ui.progressionShowPath": "Mostrar recorrido en el diagrama",
   "ui.loadingSounds": "Cargando sonidos…",
   "ui.playbackBarHint": "Reproduce, pausa y detén con la barra bajo el diagrama.",

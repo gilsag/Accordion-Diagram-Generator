@@ -1,6 +1,8 @@
 import { useI18n } from "../../i18n/useI18n";
 import { pitchName } from "../harmonyExplorer/engine/music";
 import type { OptimizedProgressionPlan } from "./engine/progression";
+import type { MovingVoice } from "./engine/movingVoices";
+import { pitchClassNumberFromName } from "../harmonyExplorer/engine/integration";
 import { realizationText } from "./progressionRealizationText";
 import { WorkspaceInspectorFrame } from "../../app/inspector/WorkspaceInspectorFrame";
 
@@ -12,11 +14,14 @@ export function ProgressionResultsInspector({
   hasProgression,
   previewIndex,
   onPreviewStep,
+  movingVoices = [],
 }: {
   plan: OptimizedProgressionPlan;
   hasProgression: boolean;
   previewIndex: number | null;
   onPreviewStep: (index: number) => void;
+  /** Per step, the notes that moved into it by a semitone or a tone. */
+  movingVoices?: MovingVoice[][];
 }) {
   const { t, language } = useI18n();
   return (
@@ -56,6 +61,13 @@ export function ProgressionResultsInspector({
           <div className="progression-plan-steps">
             {plan.steps.map((step, index) => {
               const transition = step.transitionFromPrevious;
+              const spell = (pitch: MovingVoice["from"]) => {
+                const pc = pitchClassNumberFromName(pitch.pitchClass);
+                const name =
+                  pc === null ? pitch.pitchClass : pitchName(pc, step.chord.sectorIndex, false);
+                return `${name}${pitch.octave}`;
+              };
+              const moves = movingVoices[index] ?? [];
               return (
                 <button
                   key={step.chord.id}
@@ -75,6 +87,12 @@ export function ProgressionResultsInspector({
                       {transition.sharedPitchClasses.length > 0
                         ? ` · ${t("ui.sharedNotes")} ${transition.sharedPitchClasses.map((pc) => pitchName(pc, step.chord.sectorIndex, false)).join(", ")}`
                         : ""}
+                    </span>
+                  )}
+                  {moves.length > 0 && (
+                    <span className="progression-plan-moving">
+                      {t("ui.progressionMovingVoices")}{" "}
+                      {moves.map((move) => `${spell(move.from)} → ${spell(move.to)}`).join(", ")}
                     </span>
                   )}
                 </button>

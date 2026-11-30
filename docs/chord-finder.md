@@ -71,7 +71,7 @@ If the selected realization is filtered out, it stays on the diagram and a note 
 
 The ranking weighs the number of buttons, how compact the shape is, which notes are left out (the plain fifth hardly counts), whether a bass button supports the bass note, and how crowded the low notes would sound. Distances are measured in buttons, so changing the diagram's size or spacing does not change the order.
 
-**Minimum nominal note gap** can leave out realizations whose neighbouring notes are very close: **Allow all gaps** (default), **Exclude 1-semitone gaps** or **Exclude 1- and 2-semitone gaps**. This is a matter of taste for the low register, not of correct harmony.
+**Minimum nominal note gap** can leave out realizations whose neighbouring notes are very close: **Allow all gaps** (default), **Exclude 1-semitone gaps** or **Exclude 1- and 2-semitone gaps**. This is a matter of taste for the low register, not of correct harmony. The filter does not reshape a voicing; it skips the close ones and shows others, which may place notes in a different register. For Dm(maj9) on the 96-bass layout, D bass + A major + D minor (C♯3–D3 and E3–F3 a semitone apart) gives way to D bass + F bass + A major, where F moves down into the bass register. When the filter hides options, the Finder says how many, and **Allow all gaps** brings them back. A useful habit is to keep the close voicings and use the filter to find a second option, then compare both in the phrase, for example with [Compare this chord](progression-assistant.md#compare-this-chord) in the Progression Assistant.
 
 ### Explanations on the diagram
 
@@ -80,7 +80,7 @@ With **Show diagram explanation** on, up to four lines appear under the diagram 
 - **Harmonic identity:** the chord and its inversion, for example Cm7/B♭ · Third inversion.
 - **Pitch-class realization:** the notes that sound, Exact or Approximate, and any notes left out with their role.
 - **Physical realization:** the buttons played, for example **B♭ bass + C minor**.
-- **Registral voicing:** the notes from low to high with octave numbers, for example C2 – E3 – G3, from the register model. **Show nominal note spacing** draws them as a chart instead, showing the semitones between neighbours, with one-semitone gaps in red.
+- **Registral voicing:** the notes from low to high with octave numbers, for example C2 – E3 – G3, from the register model. Every pair of neighbouring notes a semitone apart is named, for example *close C♯3–D3, E3–F3 semitones*. **Show nominal note spacing** draws them as a chart instead, showing the semitones between neighbours, with one-semitone gaps in red.
 
 **Explanation text size** sets their size. These lines describe the chosen realization; they never change which buttons are found or how they sound.
 

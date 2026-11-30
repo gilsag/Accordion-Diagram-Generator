@@ -20,6 +20,7 @@ import {
 import type { ProgressionRhythmPattern } from "../../audio/sound";
 import { FINDER_ROOT_OPTIONS } from "../scaleFinder/scaleFinderTools";
 import { convertProgressionPreset } from "./engine/progressionPresets";
+import { melodyMeter } from "./engine/progressionMelody";
 import type { ChordProgressionDefinition } from "../bassPatternPlayer/bassPatternPlayerTools";
 
 type ProgressionAssistantPanelProps = {
@@ -55,6 +56,15 @@ type ProgressionAssistantPanelProps = {
   /** Draw the optimized path (numbered steps and arrows) on the diagram. */
   pathVisible: boolean;
   onPathVisibleChange: (visible: boolean) => void;
+  /** The chord whose options are being compared, the others held still. */
+  compareId?: string | null;
+  onStartCompare?: (id: string) => void;
+  onStopCompare?: () => void;
+  /** ← / → on the compared chord: next option, without stopping the loop. */
+  onStepCompared?: (direction: -1 | 1) => void;
+  melody?: string;
+  onMelodyChange?: (value: string) => void;
+  melodyError?: string | null;
 };
 
 export function ProgressionAssistantPanel({
@@ -88,6 +98,13 @@ export function ProgressionAssistantPanel({
   onClear,
   pathVisible,
   onPathVisibleChange,
+  compareId = null,
+  onStartCompare = () => {},
+  onStopCompare = () => {},
+  onStepCompared = () => {},
+  melody = "",
+  onMelodyChange = () => {},
+  melodyError = null,
 }: ProgressionAssistantPanelProps) {
   const { t, language } = useI18n();
   const [presetId, setPresetId] = useState("i-iv-v-i");
@@ -218,131 +235,163 @@ export function ProgressionAssistantPanel({
             {t("ui.addChordsHereOrSendASelectedRelationshipFromHarmonyExplorer")}
           </p>
         ) : (
-          <ol className="harmony-progression-list">
-            {progression.map((chord, index) => {
-              const available = realizationOptions[chord.id] ?? [];
-              const pinnedKey = realizationKeys[chord.id] ?? null;
-              const selected = available.find(
-                ({ result }) => progressionRealizationKey(result) === pinnedKey,
-              );
-              const step = plan.playable ? plan.steps[index] : undefined;
-              const choiceLabel = selected
-                ? t("ui.progressionRealizationRank", { rank: selected.realizationIndex + 1 })
-                : t("ui.progressionAuto");
-              return (
-                <li key={chord.id}>
-                  <div className="progression-chord-row">
-                    <div className="progression-chord-detail">
-                      <div className="progression-chord-name">
-                        <button
-                          type="button"
-                          className={`tiny-button progression-note-eye ${noteStepId === chord.id ? "active-tool" : ""}`}
-                          aria-pressed={noteStepId === chord.id}
-                          disabled={!step}
-                          aria-label={t(
-                            noteStepId === chord.id
-                              ? "ui.progressionHideNotesFor"
-                              : "ui.progressionShowNotesFor",
-                            { chord: progressionChordLabel(chord, chordDisplayStyle) },
-                          )}
-                          title={t(
-                            noteStepId === chord.id
-                              ? "ui.progressionHideNotesFor"
-                              : "ui.progressionShowNotesFor",
-                            { chord: progressionChordLabel(chord, chordDisplayStyle) },
-                          )}
-                          onClick={() => onToggleStepNotes(chord.id)}
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            width="16"
-                            height="16"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
+          <>
+            {compareId !== null && progression.some((chord) => chord.id === compareId) && (
+              <div className="progression-compare-banner" role="status">
+                <p className="hint">
+                  {t("ui.progressionComparing", {
+                    chord: progressionChordLabel(
+                      progression.find((chord) => chord.id === compareId)!,
+                      chordDisplayStyle,
+                    ),
+                  })}
+                </p>
+                <button type="button" className="small-button" onClick={onStopCompare}>
+                  {t("ui.progressionCompareDone")}
+                </button>
+              </div>
+            )}
+            <ol className="harmony-progression-list">
+              {progression.map((chord, index) => {
+                const available = realizationOptions[chord.id] ?? [];
+                const pinnedKey = realizationKeys[chord.id] ?? null;
+                const selected = available.find(
+                  ({ result }) => progressionRealizationKey(result) === pinnedKey,
+                );
+                const step = plan.playable ? plan.steps[index] : undefined;
+                const choiceLabel = selected
+                  ? t("ui.progressionRealizationRank", { rank: selected.realizationIndex + 1 })
+                  : t("ui.progressionAuto");
+                const compared = compareId === chord.id;
+                const cycle = (direction: -1 | 1) =>
+                  compared ? onStepCompared(direction) : onCycleRealization(index, direction);
+                const chordLabel = progressionChordLabel(chord, chordDisplayStyle);
+                return (
+                  <li key={chord.id} className={compared ? "progression-compared" : undefined}>
+                    <div className="progression-chord-row">
+                      <div className="progression-chord-detail">
+                        <div className="progression-chord-name">
+                          <button
+                            type="button"
+                            className={`tiny-button progression-note-eye ${noteStepId === chord.id ? "active-tool" : ""}`}
+                            aria-pressed={noteStepId === chord.id}
+                            disabled={!step}
+                            aria-label={t(
+                              noteStepId === chord.id
+                                ? "ui.progressionHideNotesFor"
+                                : "ui.progressionShowNotesFor",
+                              { chord: progressionChordLabel(chord, chordDisplayStyle) },
+                            )}
+                            title={t(
+                              noteStepId === chord.id
+                                ? "ui.progressionHideNotesFor"
+                                : "ui.progressionShowNotesFor",
+                              { chord: progressionChordLabel(chord, chordDisplayStyle) },
+                            )}
+                            onClick={() => onToggleStepNotes(chord.id)}
                           >
-                            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
-                            <circle cx="12" cy="12" r="2.5" />
-                          </svg>
-                        </button>
-                        <strong>{progressionChordLabel(chord, chordDisplayStyle)}</strong>
+                            <svg
+                              viewBox="0 0 24 24"
+                              width="16"
+                              height="16"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+                              <circle cx="12" cy="12" r="2.5" />
+                            </svg>
+                          </button>
+                          <strong>{chordLabel}</strong>
+                          <button
+                            type="button"
+                            className={`tiny-button progression-compare ${compared ? "active-tool" : ""}`}
+                            aria-pressed={compared}
+                            disabled={!step || available.length === 0}
+                            aria-label={t("ui.progressionCompareFor", { chord: chordLabel })}
+                            title={t("ui.progressionCompareFor", { chord: chordLabel })}
+                            onClick={() => (compared ? onStopCompare() : onStartCompare(chord.id))}
+                          >
+                            ⇄
+                          </button>
+                        </div>
+                        {step && (
+                          <span className="progression-chord-recipe">
+                            {realizationText(step, language)}
+                          </span>
+                        )}
                       </div>
-                      {step && (
-                        <span className="progression-chord-recipe">
-                          {realizationText(step, language)}
-                        </span>
-                      )}
+                      <div className="progression-list-actions">
+                        <div
+                          className="progression-realization-navigation"
+                          role="group"
+                          aria-label={t("ui.progressionRealizationFor", {
+                            chord: progressionChordLabel(chord, chordDisplayStyle),
+                          })}
+                        >
+                          <button
+                            className="tiny-button"
+                            type="button"
+                            disabled={available.length === 0}
+                            onClick={() => cycle(-1)}
+                            aria-label={t("ui.progressionPreviousRealization")}
+                          >
+                            ←
+                          </button>
+                          <span className="progression-realization-position" title={choiceLabel}>
+                            {choiceLabel}
+                          </span>
+                          <button
+                            className="tiny-button"
+                            type="button"
+                            disabled={available.length === 0}
+                            onClick={() => cycle(1)}
+                            aria-label={t("ui.progressionNextRealization")}
+                          >
+                            →
+                          </button>
+                        </div>
+                        <div className="progression-order-actions">
+                          <button
+                            type="button"
+                            className="tiny-button"
+                            disabled={index === 0}
+                            onClick={() => onMoveChord(index, -1)}
+                            aria-label={t("ui.moveChordEarlier")}
+                            title={t("ui.moveChordEarlier")}
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            className="tiny-button"
+                            disabled={index === progression.length - 1}
+                            onClick={() => onMoveChord(index, 1)}
+                            aria-label={t("ui.moveChordLater")}
+                            title={t("ui.moveChordLater")}
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            className="tiny-button"
+                            onClick={() => onRemoveChord(index)}
+                            aria-label={t("ui.removeChord")}
+                            title={t("ui.removeChord")}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                    <div className="progression-list-actions">
-                      <div
-                        className="progression-realization-navigation"
-                        role="group"
-                        aria-label={t("ui.progressionRealizationFor", {
-                          chord: progressionChordLabel(chord, chordDisplayStyle),
-                        })}
-                      >
-                        <button
-                          className="tiny-button"
-                          type="button"
-                          disabled={available.length === 0}
-                          onClick={() => onCycleRealization(index, -1)}
-                          aria-label={t("ui.progressionPreviousRealization")}
-                        >
-                          ←
-                        </button>
-                        <span className="progression-realization-position" title={choiceLabel}>
-                          {choiceLabel}
-                        </span>
-                        <button
-                          className="tiny-button"
-                          type="button"
-                          disabled={available.length === 0}
-                          onClick={() => onCycleRealization(index, 1)}
-                          aria-label={t("ui.progressionNextRealization")}
-                        >
-                          →
-                        </button>
-                      </div>
-                      <div className="progression-order-actions">
-                        <button
-                          type="button"
-                          className="tiny-button"
-                          disabled={index === 0}
-                          onClick={() => onMoveChord(index, -1)}
-                          aria-label={t("ui.moveChordEarlier")}
-                          title={t("ui.moveChordEarlier")}
-                        >
-                          ↑
-                        </button>
-                        <button
-                          type="button"
-                          className="tiny-button"
-                          disabled={index === progression.length - 1}
-                          onClick={() => onMoveChord(index, 1)}
-                          aria-label={t("ui.moveChordLater")}
-                          title={t("ui.moveChordLater")}
-                        >
-                          ↓
-                        </button>
-                        <button
-                          type="button"
-                          className="tiny-button"
-                          onClick={() => onRemoveChord(index)}
-                          aria-label={t("ui.removeChord")}
-                          title={t("ui.removeChord")}
-                        >
-                          ×
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+                  </li>
+                );
+              })}
+            </ol>
+          </>
         )}
       </fieldset>
 
@@ -420,6 +469,26 @@ export function ProgressionAssistantPanel({
             onChange={(event) => onTempoBpmChange(Number(event.target.value))}
           />
         </label>
+        <label>
+          <span className="label-line">
+            {t("ui.progressionMelody")} <HelpTip text={t("ui.progressionMelodyHelp")} />
+          </span>
+          <textarea
+            className="progression-melody"
+            rows={2}
+            spellCheck={false}
+            value={melody}
+            onChange={(event) => onMelodyChange(event.target.value)}
+          />
+        </label>
+        <p className="hint">
+          {t("ui.progressionMelodyMeter", { meter: melodyMeter(rhythmPattern) })}
+        </p>
+        {melodyError && (
+          <p className="hint" role="status">
+            {t("ui.progressionMelodyError", { error: melodyError })}
+          </p>
+        )}
         <label className="checkbox-line">
           <input
             type="checkbox"

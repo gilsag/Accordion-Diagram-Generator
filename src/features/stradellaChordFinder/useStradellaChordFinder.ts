@@ -11,6 +11,7 @@ import {
 } from "./engine/diagramAnnotations";
 import type { MinimumNominalGap } from "./engine/voicingDensity";
 import type { StradellaRegisterModel } from "./engine/registerModel";
+import type { StradellaChordFinderResult } from "./engine/results";
 import {
   getStradellaChordFinderResult,
   getStradellaChordFinderResults,
@@ -155,12 +156,14 @@ export function useStradellaChordFinderResults({
       rootFallback: false,
       bassButtonFallback: false,
       reachExtendedTo: null as number | null,
+      hiddenBySpacing: 0,
     };
     if (!stradellaChordFinderActive || side !== "stradella") return { results: [], ...none };
-    const search = (
+    const run = (
       bass: string | null,
-      onBassButton = stradellaRequestedBassOnBassButton,
-      span = finderSpanColumns,
+      onBassButton: boolean,
+      span: number,
+      gap: MinimumNominalGap,
     ) =>
       getStradellaChordFinderResults(
         buttons,
@@ -172,9 +175,33 @@ export function useStradellaChordFinderResults({
         span,
         bass,
         stradellaRegisterModel,
-        stradellaMinimumNominalGap,
+        gap,
         onBassButton,
       );
+    const playable = (results: StradellaChordFinderResult[]) =>
+      results.filter((result) => result.playable).length;
+    /** The shown search, plus how many options the spacing filter left out
+     * of that same search, so the panel can say so and offer them. */
+    const shown = (
+      results: StradellaChordFinderResult[],
+      bass: string | null,
+      onBassButton: boolean,
+      span: number,
+      notice: Partial<typeof none>,
+    ) => ({
+      results,
+      ...none,
+      ...notice,
+      hiddenBySpacing:
+        stradellaMinimumNominalGap === 0
+          ? 0
+          : Math.max(0, playable(run(bass, onBassButton, span, 0)) - playable(results)),
+    });
+    const search = (
+      bass: string | null,
+      onBassButton = stradellaRequestedBassOnBassButton,
+      span = finderSpanColumns,
+    ) => run(bass, onBassButton, span, stradellaMinimumNominalGap);
     const preferred = search(requestedBass);
     // Before giving up the bass button, allow one step more reach (Compact to
     // Moderate, Moderate to Extended): a bass note on the bass rows is worth a
@@ -189,7 +216,7 @@ export function useStradellaChordFinderResults({
     ) {
       const wider = search(requestedBass, true, widerSpan);
       if (wider.some((result) => result.playable))
-        return { results: wider, ...none, reachExtendedTo: widerSpan };
+        return shown(wider, requestedBass, true, widerSpan, { reachExtendedTo: widerSpan });
     }
     // The bass-button rule is a preference too: when no realization within
     // the limits plays the requested bass on the bass rows, keep the requested
@@ -201,7 +228,9 @@ export function useStradellaChordFinderResults({
     ) {
       const withoutBassButton = search(requestedBass, false);
       if (withoutBassButton.some((result) => result.playable)) {
-        return { results: withoutBassButton, ...none, bassButtonFallback: true };
+        return shown(withoutBassButton, requestedBass, false, finderSpanColumns, {
+          bassButtonFallback: true,
+        });
       }
     }
     // The default root-position choice is a preference: if nothing puts the
@@ -210,9 +239,17 @@ export function useStradellaChordFinderResults({
     if (stradellaChordFinderRootPreferred && !preferred.some((result) => result.playable)) {
       const anyBass = search(null);
       if (anyBass.some((result) => result.playable))
-        return { results: anyBass, ...none, rootFallback: true };
+        return shown(anyBass, null, stradellaRequestedBassOnBassButton, finderSpanColumns, {
+          rootFallback: true,
+        });
     }
-    return { results: preferred, ...none };
+    return shown(
+      preferred,
+      requestedBass,
+      stradellaRequestedBassOnBassButton,
+      finderSpanColumns,
+      {},
+    );
   }, [
     buttons,
     side,
@@ -236,6 +273,8 @@ export function useStradellaChordFinderResults({
   const stradellaChordFinderBassButtonFallback = realizationSearch.bassButtonFallback;
   /** The wider hand span the shown results use to keep the bass on a bass button, or null. */
   const stradellaChordFinderReachExtendedTo = realizationSearch.reachExtendedTo;
+  /** Options the spacing filter left out of the shown search. */
+  const stradellaChordFinderHiddenBySpacing = realizationSearch.hiddenBySpacing;
   /** The requested bass the shown results actually satisfy (null after a fallback). */
   const stradellaChordFinderRequestedBass = stradellaChordFinderRootFallback ? null : requestedBass;
 
@@ -324,6 +363,7 @@ export function useStradellaChordFinderResults({
     stradellaChordFinderRootFallback,
     stradellaChordFinderBassButtonFallback,
     stradellaChordFinderReachExtendedTo,
+    stradellaChordFinderHiddenBySpacing,
     stradellaChordFinderEffectiveRequestedBass: stradellaChordFinderRequestedBass,
   };
 }

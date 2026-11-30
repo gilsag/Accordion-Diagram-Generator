@@ -3,7 +3,7 @@ import type { ScoreEntry, ScoreToggle } from "../../app/notation/scoreEntries";
 import { PlaybackTransportEntry } from "../../app/playback/PlaybackTransportEntry";
 import type { PlaybackTransport } from "../../app/playback/playbackTransports";
 import { usePlatformLanguage, usePlatformTools } from "../../app/platform/platformContexts";
-import { lazy, useMemo, type ReactNode } from "react";
+import { lazy, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { ResultsEntryProvider } from "../../app/inspector/ResultsEntryProvider";
 import { DiagramContributionProvider } from "../../app/diagram/DiagramContributionProvider";
 import { useProgressionDiagramContribution } from "./useProgressionDiagramContribution";
@@ -19,7 +19,19 @@ import {
   usePlatformSpelling,
 } from "../../app/platform/platformContexts";
 import { playButtonRhythmProgression } from "../../audio/sound";
-import { progressionBassPulseButtons } from "./engine/progression";
+import {
+  progressionBassPulseButtons,
+  progressionRealizationKey,
+  type OptimizedProgressionPlan,
+} from "./engine/progression";
+import { movingVoices } from "./engine/movingVoices";
+import {
+  beatsPerChord,
+  compareWindow,
+  melodySampleButtons,
+  melodySegment,
+} from "./engine/progressionMelody";
+import { useProgressionMelody } from "./useProgressionMelody";
 import { useProgressionNotation } from "./useProgressionNotation";
 import type { ProgressionSearchSettings } from "./engine/progression";
 import { useStradellaChordFinder } from "../stradellaChordFinder/stradellaChordFinderContext";
@@ -84,8 +96,9 @@ export function ProgressionAssistantOutputProvider({ children }: { children: Rea
     progressionSearch,
   });
   const { buttons } = useDiagramButtons();
+  const { coordinator, stopAllPlayback } = usePlatformTools();
   const { soundOptions, soundSequenceTempoBpm } = usePlatformSound();
-  const { setSoundEnginePlayer, startWhenSamplesReady } = usePlatformPlayback();
+  const { setSoundEnginePlayer, startWhenSamplesReady, soundEnginePlayer } = usePlatformPlayback();
   const { stradellaNotationMode, stradellaChordQualityLabels, stradellaMarkCounterbass } =
     usePlatformNotation();
   const { harmonyProgressionPlan } = results;
@@ -106,38 +119,181 @@ export function ProgressionAssistantOutputProvider({ children }: { children: Rea
     stradellaMarkCounterbass,
   });
 
-  function playOptimizedHarmonyProgression() {
-    if (!harmonyProgressionPlan.playable) return;
-    setHarmonyProgressionActiveButtonIds([]);
-    setHarmonyProgressionPulseSilent(false);
-    const pulses = harmonyProgressionPlan.steps.map(notation.progressionRhythmPulses);
-    startWhenSamplesReady(pulses.flat(2), () => {
+  const melody = useProgressionMelody(
+    state.harmonyProgressionMelody,
+    harmonyProgressionRhythmPattern,
+  );
+  const compareIndex =
+    harmonyProgressionPlan.playable && state.harmonyProgressionCompareId !== null
+      ? harmonyProgressionPlan.steps.findIndex(
+          (step) => step.chord.id === state.harmonyProgressionCompareId,
+        )
+      : -1;
+
+  /** Plays steps first..last of a plan (all of it by default), with the
+   * melody that falls under them; `onDone` runs when the last beat ends. */
+  function playSteps(
+    plan: OptimizedProgressionPlan,
+    first: number,
+    last: number,
+    countIn: boolean,
+    onDone: () => void,
+  ) {
+    const steps = plan.steps.slice(first, last + 1);
+    const pulses = steps.map(notation.progressionRhythmPulses);
+    const perChord = beatsPerChord(harmonyProgressionRhythmPattern);
+    const notes = melodySegment(melody.notes, first * perChord, (last + 1) * perChord);
+    startWhenSamplesReady([...pulses.flat(2), ...melodySampleButtons(notes)], () => {
       playButtonRhythmProgression(
-        harmonyProgressionPlan.steps.map((step) => step.result.playbackButtons),
+        steps.map((step) => step.result.playbackButtons),
         soundOptions,
         harmonyProgressionRhythmPattern,
         {
           onActiveButtons: (buttonIds, progressionIndex) => {
             setHarmonyProgressionPulseSilent(buttonIds.length === 0);
             setHarmonyProgressionActiveButtonIds(buttonIds);
-            setHarmonyProgressionPreviewIndex(progressionIndex);
+            setHarmonyProgressionPreviewIndex(first + progressionIndex);
           },
-          onDone: () => {
-            setHarmonyProgressionActiveButtonIds([]);
-            setHarmonyProgressionPulseSilent(false);
-            setSoundEnginePlayer(null);
-          },
+          onDone,
         },
-        harmonyProgressionPlan.steps.map((step) => progressionBassPulseButtons(buttons, step)),
+        steps.map((step) => progressionBassPulseButtons(buttons, step)),
         pulses,
+        { melody: notes, countIn },
       );
       // Set after the player's own stopAllSound(), which clears this state.
       if (soundOptions.enabled) setSoundEnginePlayer("progression");
     });
   }
 
+  function finishPlayback() {
+    setHarmonyProgressionActiveButtonIds([]);
+    setHarmonyProgressionPulseSilent(false);
+    setSoundEnginePlayer(null);
+  }
+
+  // A comparison loop reads the plan as it is when each pass starts, so a
+  // newly chosen option is heard from the next pass on.
+  const planRef = useRef(harmonyProgressionPlan);
+  const compareIdRef = useRef(state.harmonyProgressionCompareId);
+  useEffect(() => {
+    planRef.current = harmonyProgressionPlan;
+    compareIdRef.current = state.harmonyProgressionCompareId;
+  });
+
+  /** One pass of the comparison loop: the chord before the compared one, it,
+   * and the two after; then the next pass, until Stop or Done. */
+  function playComparePass(countIn: boolean) {
+    const plan = planRef.current;
+    const index = plan.playable
+      ? plan.steps.findIndex((step) => step.chord.id === compareIdRef.current)
+      : -1;
+    if (index < 0) {
+      finishPlayback();
+      return;
+    }
+    const { first, last } = compareWindow(index, plan.steps.length);
+    playSteps(plan, first, last, countIn, () => playComparePass(false));
+  }
+
+  function playOptimizedHarmonyProgression() {
+    if (!harmonyProgressionPlan.playable) return;
+    setHarmonyProgressionActiveButtonIds([]);
+    setHarmonyProgressionPulseSilent(false);
+    if (compareIndex >= 0) {
+      playComparePass(true);
+      return;
+    }
+    playSteps(
+      harmonyProgressionPlan,
+      0,
+      harmonyProgressionPlan.steps.length - 1,
+      true,
+      finishPlayback,
+    );
+  }
+
+  /** Compare this chord: every other chord keeps its current realization. */
+  function startComparing(id: string) {
+    if (!harmonyProgressionPlan.playable) return;
+    stopAllPlayback();
+    state.setHarmonyProgressionCompareFrozenKeys(
+      Object.fromEntries(
+        harmonyProgressionPlan.steps
+          .filter((step) => step.chord.id !== id)
+          .map((step) => [step.chord.id, progressionRealizationKey(step.result)]),
+      ),
+    );
+    state.setHarmonyProgressionCompareId(id);
+    const index = harmonyProgressionPlan.steps.findIndex((step) => step.chord.id === id);
+    state.setHarmonyProgressionPreviewIndex(index >= 0 ? index : null);
+  }
+
+  /** Done: the compared chord keeps the option chosen; the others are free
+   * to follow the plan again. */
+  function stopComparing() {
+    if (state.harmonyProgressionCompareId === null) return;
+    stopAllPlayback();
+    state.setHarmonyProgressionCompareId(null);
+    state.setHarmonyProgressionCompareFrozenKeys({});
+  }
+
+  /** ← / → on the compared chord: the next option, without stopping the loop. */
+  function stepComparedRealization(direction: -1 | 1) {
+    const id = state.harmonyProgressionCompareId;
+    if (id === null) return;
+    const available = results.harmonyProgressionRealizationOptions[id] ?? [];
+    if (available.length === 0) return;
+    const choices = [null, ...available.map(({ result }) => progressionRealizationKey(result))];
+    const position = Math.max(
+      0,
+      choices.indexOf(state.harmonyProgressionRealizationKeys[id] ?? null),
+    );
+    const selected = choices[(position + direction + choices.length) % choices.length];
+    state.setHarmonyProgressionRealizationKeys((previous) => {
+      const next = { ...previous };
+      if (selected === null) delete next[id];
+      else next[id] = selected;
+      return next;
+    });
+    if (soundEnginePlayer !== "progression" && compareIndex >= 0)
+      state.setHarmonyProgressionPreviewIndex(compareIndex);
+  }
+
+  // A compared chord that is removed ends the comparison.
+  const { setHarmonyProgressionCompareId, setHarmonyProgressionCompareFrozenKeys } = state;
+  useEffect(() => {
+    if (
+      state.harmonyProgressionCompareId !== null &&
+      !state.harmonyProgression.some((chord) => chord.id === state.harmonyProgressionCompareId)
+    ) {
+      setHarmonyProgressionCompareId(null);
+      setHarmonyProgressionCompareFrozenKeys({});
+    }
+  }, [
+    state.harmonyProgression,
+    state.harmonyProgressionCompareId,
+    setHarmonyProgressionCompareId,
+    setHarmonyProgressionCompareFrozenKeys,
+  ]);
+
+  // The notes that move by a semitone or a tone into each step.
+  const harmonyProgressionMovingVoices = useMemo(
+    () =>
+      harmonyProgressionPlan.playable
+        ? harmonyProgressionPlan.steps.map((step, index) =>
+            index === 0
+              ? []
+              : movingVoices(
+                  harmonyProgressionPlan.steps[index - 1].result.playbackButtons,
+                  step.result.playbackButtons,
+                  stradellaRegisterModel,
+                ),
+          )
+        : [],
+    [harmonyProgressionPlan, stradellaRegisterModel],
+  );
+
   const { navigateToTool } = usePlatformNavigation();
-  const { coordinator, stopAllPlayback } = usePlatformTools();
   function previewHarmonyProgressionStepOnStradella(index: number) {
     const step = harmonyProgressionPlan.steps[index];
     if (!step) return;
@@ -163,10 +319,14 @@ export function ProgressionAssistantOutputProvider({ children }: { children: Rea
     progressionSearch,
     playOptimizedHarmonyProgression,
     previewHarmonyProgressionStepOnStradella,
+    startComparing,
+    stopComparing,
+    stepComparedRealization,
+    harmonyProgressionMelodyError: melody.error,
+    harmonyProgressionMovingVoices,
   };
   const { t } = usePlatformLanguage();
   const { side } = usePlatformInstrument();
-  const { soundEnginePlayer } = usePlatformPlayback();
   // The assistant plays the Stradella side only.
   const playbackEntry: PlaybackTransport | null =
     side === "stradella"
@@ -204,6 +364,7 @@ export function ProgressionAssistantOutputProvider({ children }: { children: Rea
         hasProgression={state.harmonyProgression.length > 0}
         previewIndex={state.harmonyProgressionPreviewIndex}
         onPreviewStep={previewHarmonyProgressionStepOnStradella}
+        movingVoices={harmonyProgressionMovingVoices}
       />
     ) : null;
   const diagram = useProgressionDiagramContribution(state, value);

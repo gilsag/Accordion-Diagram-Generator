@@ -25,6 +25,7 @@ The examples include:
 - `easy-polka.abc` (Jean-Michel Bencetti; 2/4)
 - `un-gorro-de-lana.abc`
 - `tutaina.abc` (accordion version; 3/4, with tempo changes)
+- `peces-en-el-rio.abc` (melody and Stradella bass; 2/4)
 
 ### Additional scores
 

@@ -53,6 +53,7 @@ export default function StradellaChordFinderSection() {
     stradellaChordFinderBassButtonFallback,
     stradellaChordFinderPlaybackButtons,
     stradellaChordFinderReachExtendedTo,
+    stradellaChordFinderHiddenBySpacing,
     stradellaChordFinderRealizations,
     stradellaChordFinderResult,
     stradellaChordFinderRootFallback,
@@ -80,6 +81,7 @@ export default function StradellaChordFinderSection() {
       rootFallback={stradellaChordFinderRootFallback}
       bassButtonFallback={stradellaChordFinderBassButtonFallback}
       reachExtendedTo={stradellaChordFinderReachExtendedTo}
+      hiddenBySpacing={stradellaChordFinderHiddenBySpacing}
       mode={stradellaChordFinderMode}
       onModeChange={setStradellaChordFinderMode}
       markRootBass={stradellaChordFinderMarkRootBass}

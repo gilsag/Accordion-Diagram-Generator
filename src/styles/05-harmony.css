@@ -393,3 +393,47 @@
   background: var(--ui-surface-translucent);
   font-size: 0.88rem;
 }
+
+/* Compare this chord: the compared row stands out; the banner explains. */
+.progression-compare {
+  flex: none;
+  min-width: 30px;
+  height: 30px;
+}
+.harmony-progression-list li.progression-compared {
+  background: var(--ui-accent-subtle);
+  border-radius: var(--radius-md);
+  padding-inline: 6px;
+}
+.progression-compare-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.progression-compare-banner .hint {
+  margin: 0;
+  flex: 1;
+}
+
+/* The notes that move by step into a chord, after its metrics. */
+.progression-plan-moving {
+  color: var(--ui-text-muted);
+  font-size: var(--text-xs);
+}
+
+.progression-melody {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  font:
+    12px/1.35 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}

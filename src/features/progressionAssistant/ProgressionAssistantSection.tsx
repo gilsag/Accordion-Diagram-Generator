@@ -43,12 +43,21 @@ export default function ProgressionAssistantSection() {
     setHarmonyProgressionVoiceLeadingWeight,
     progressionPathVisible,
     setProgressionPathVisible,
+    harmonyProgressionCompareId,
+    harmonyProgressionMelody,
+    setHarmonyProgressionMelody,
   } = useProgressionAssistant();
   const { setSoundSequenceTempoBpm, soundSequenceTempoBpm } = usePlatformSound();
   const { chordDisplayStyle } = usePlatformSpelling();
   const { stopAllPlayback: stopSoundPlayback } = usePlatformTools();
-  const { harmonyProgressionPlan, harmonyProgressionRealizationOptions } =
-    useProgressionAssistantOutput();
+  const {
+    harmonyProgressionPlan,
+    harmonyProgressionRealizationOptions,
+    startComparing,
+    stopComparing,
+    stepComparedRealization,
+    harmonyProgressionMelodyError,
+  } = useProgressionAssistantOutput();
   return (
     <ProgressionAssistantPanel
       chordDisplayStyle={chordDisplayStyle}
@@ -101,6 +110,16 @@ export default function ProgressionAssistantSection() {
       }}
       pathVisible={progressionPathVisible}
       onPathVisibleChange={setProgressionPathVisible}
+      compareId={harmonyProgressionCompareId}
+      onStartCompare={startComparing}
+      onStopCompare={stopComparing}
+      onStepCompared={stepComparedRealization}
+      melody={harmonyProgressionMelody}
+      onMelodyChange={(value) => {
+        stopSoundPlayback();
+        setHarmonyProgressionMelody(value);
+      }}
+      melodyError={harmonyProgressionMelodyError}
     />
   );
 }

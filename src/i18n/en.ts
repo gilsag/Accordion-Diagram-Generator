@@ -957,7 +957,9 @@ export const EN = {
     "Allows conservative reductions when a complete chord cannot be played with the available Stradella buttons. The progression still keeps defining chord tones.",
   "ui.nominalGapFilter": "Minimum nominal note gap",
   "ui.nominalGapFilterHelp":
-    "Permits or excludes realizations with close *adjacent distinct* nominal notes in the configured registers. Off: all gaps; at least 2: exclude semitones; at least 3: exclude semitones and whole tones. Unison doublings are ignored. This filters before ranking and does not change harmonic validity.",
+    "Permits or excludes realizations with close *adjacent distinct* nominal notes in the configured registers. Off: all gaps; at least 2: exclude semitones; at least 3: exclude semitones and whole tones. Unison doublings are ignored. This filters before ranking and does not change harmonic validity. It does not reshape a voicing: it skips voicings with close notes and shows others, which can place notes in another register.",
+  "ui.hiddenBySpacingOne": "1 more option is hidden by the spacing filter.",
+  "ui.hiddenBySpacingMany": "{count} more options are hidden by the spacing filter.",
   "ui.nominalGapAllowAll": "Allow all gaps",
   "ui.nominalGapNoSemitone": "Exclude 1-semitone gaps",
   "ui.nominalGapNoWholeTone": "Exclude 1- and 2-semitone gaps",
@@ -1012,6 +1014,16 @@ export const EN = {
   "tools.summary.annotateDiagram":
     "Select buttons, add finger numbers, record sequences and write notes.",
   "tools.summary.harmonyExplorer": "See how chords and scales relate on the harmonic circle.",
+  "ui.progressionMovingVoices": "Moving:",
+  "ui.progressionCompareFor": "Compare the options for {chord}",
+  "ui.progressionComparing":
+    "Comparing {chord}. The other chords stay as they are. Use ← → on it to try each option; Play loops it with the chord before and the two after.",
+  "ui.progressionCompareDone": "Done",
+  "ui.progressionMelody": "Melody (ABC)",
+  "ui.progressionMelodyHelp":
+    "Notes to hear on the treble over the chords, one bar per chord in the rhythm's meter: 2/4 for oom-pah, 3/4 for waltz, 4/4 for march, 1/4 when all buttons play together. The unit is an eighth note, so A2 is a quarter note. Add your own K: and L: lines to choose the key and unit. Kept for this session, like the chords.",
+  "ui.progressionMelodyMeter": "One bar per chord, in {meter}. Example: F2 A2 | G4 |",
+  "ui.progressionMelodyError": "The melody could not be read: {error}",
   "ui.progressionShowPath": "Show path on diagram",
   "ui.loadingSounds": "Loading sounds…",
   "ui.playbackBarHint": "Play, pause and stop with the bar under the diagram.",

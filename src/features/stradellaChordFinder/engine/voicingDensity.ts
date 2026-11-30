@@ -9,6 +9,8 @@ import type { ModeledStradellaNote } from "./registerModel";
 export type CloseVoicingObservation = {
   /** Single illustrative semitone pair, chosen from the lowest register. */
   closestSemitone: [string, string] | null;
+  /** Every one-semitone pair of neighbouring notes, low to high. */
+  semitonePairs: [string, string][];
   /** Number of distinct notes in the largest group of whole-tone-or-closer neighbors. */
   clusterSize: number;
   /** Positive, register-aware cost for use in ranking; never a hard validity filter. */
@@ -26,6 +28,7 @@ export function analyzeVoicingDensity(
   );
   const empty: CloseVoicingObservation = {
     closestSemitone: null,
+    semitonePairs: [],
     clusterSize: 0,
     penalty: 0,
     note: null,
@@ -61,10 +64,24 @@ export function analyzeVoicingDensity(
         `${closest[1].pitchClass}${closest[1].octave}`,
       ]
     : null;
+  const semitonePairs = semitones.map(([lower, upper]): [string, string] => [
+    `${lower.pitchClass}${lower.octave}`,
+    `${upper.pitchClass}${upper.octave}`,
+  ]);
   const parts: string[] = [];
-  if (closestSemitone) parts.push(`close ${closestSemitone[0]}–${closestSemitone[1]} semitone`);
+  // Name every close pair, so a voicing with two clusters says so.
+  if (semitonePairs.length > 0)
+    parts.push(
+      `close ${semitonePairs.map(([lower, upper]) => `${lower}–${upper}`).join(", ")} semitone${semitonePairs.length > 1 ? "s" : ""}`,
+    );
   if (clusterSize >= 4) parts.push(`${clusterSize}-note close cluster`);
-  return { closestSemitone, clusterSize, penalty, note: parts.length ? parts.join("; ") : null };
+  return {
+    closestSemitone,
+    semitonePairs,
+    clusterSize,
+    penalty,
+    note: parts.length ? parts.join("; ") : null,
+  };
 }
 
 /** More consequential, register-dependent congestion cost for five-plus-tone
