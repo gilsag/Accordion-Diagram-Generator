@@ -5,6 +5,10 @@
 import assert from "node:assert/strict";
 import abcjs from "abcjs";
 import { readFileSync } from "node:fs";
+
+/** A bundled file as text with Unix line endings: git checks text out with
+ * CRLF on Windows (.gitattributes), and these tests match whole lines. */
+const readText = (path: string) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 import {
   abcEventsForStradellaSide,
   abcEventsForTrebleSide,
@@ -21,7 +25,7 @@ test("Easy Polka and Happy Birthday", () => {
     const buttons = generateStradella("96", 28, 2.3, "natural");
 
     function exercise(name: string, preferredRoot: string) {
-      const abc = readFileSync(`public/abc/${name}.abc`, "utf8");
+      const abc = readText(`public/abc/${name}.abc`);
       const parsed = parseAbc(abc);
       assert.deepEqual(parsed.errors, [], `${name}: ABC must parse without errors`);
       assert.deepEqual(parsed.voiceIds, ["1", "2"]);
@@ -150,7 +154,7 @@ test("Easy Polka and Happy Birthday", () => {
 test("Katyusha: accordion bass mapping", () => {
   // Katyusha: accordion bass mapping
   {
-    const source = readFileSync("public/abc/katyusha.abc", "utf8");
+    const source = readText("public/abc/katyusha.abc");
     const parsed = parseAbc(source);
     assert.deepEqual(parsed.errors, []);
     assert.deepEqual(parsed.voiceIds, ["1", "2"]);
@@ -288,7 +292,7 @@ test("Cueca floreos", async () => {
       assert.equal(found[0].file, `abc/${id}.abc`);
       assert.equal(found[0].label, label, `${id}: example label`);
 
-      const source = readFileSync(join(root, "public", found[0].file), "utf8");
+      const source = readText(join(root, "public", found[0].file));
       assert.ok(source.includes(`T:${label}\n`));
       assert.match(source, /^M:6\/8$/m);
       assert.match(source, /^L:1\/8$/m);
@@ -350,7 +354,7 @@ test("Cueca floreos", async () => {
 });
 
 test("Tutaina: melody and Stradella buttons in F, with written tempo changes", () => {
-  const abc = readFileSync("public/abc/tutaina.abc", "utf8");
+  const abc = readText("public/abc/tutaina.abc");
   const parsed = parseAbc(abc);
   assert.deepEqual(parsed.errors, []);
   assert.equal(parsed.title, "Tutaina");
