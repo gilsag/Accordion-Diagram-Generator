@@ -14,6 +14,10 @@ export default mergeConfig(
       // The Stradella search suites are CPU-bound; a failing case should not be
       // retried or left running.
       testTimeout: 60_000,
+      // expect.poll() waits for lazy modules such as the ABC engine. Vitest's
+      // default of one second is too short on a busy machine running every
+      // file at once; a poll still ends as soon as its condition holds.
+      expect: { poll: { timeout: 15_000 } },
       coverage: {
         provider: "v8",
         include: ["src/**/*.{ts,tsx}"],
