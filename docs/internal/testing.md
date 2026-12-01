@@ -13,16 +13,16 @@
 | `npm run test:<area>` | One group, listed below |
 | `npx vitest run -t "requested bass"` | Only the cases whose name matches |
 
-Coverage counts statements run by the unit tests only; the browser tests are not measured. The thresholds in `vitest.config.ts` sit just under the measured values (statements 60%, branches 51%, functions 55%, lines 61%), so a change that removes tests or adds untested code fails the release check. Raise them when coverage grows; never lower them to make a change pass.
+Coverage counts statements run by the unit tests only; the browser tests are not measured. The thresholds in `vitest.config.ts` sit just under the measured values (statements 68%, branches 57%, functions 61%, lines 70%), so a change that removes tests or adds untested code fails the release check. Raise them when coverage grows; never lower them to make a change pass.
 
 | Group | Folders | Coverage |
 | --- | --- | --- |
 | `chords` | `src/features/stradellaChordFinder`, `src/features/trebleChordFinder`, `tests/unit/chords` | Chord formulas, Stradella ranking, registers, omissions, configurations, inversions, diagram notes, treble chords, search-time budget; the Finders' hooks and inspector rows; the bass policy and contextual titles shared with other tools |
-| `patterns` | `src/features/bassPatternPlayer` | The built-in bass patterns (meter spans, complete multi-bar cycles, reference onsets), tempo marks and the player's hooks |
+| `patterns` | `src/features/bassPatternPlayer` | The built-in bass patterns (meter spans, complete multi-bar cycles, reference onsets), tempo marks, the LilyPond and MIDI downloads and the player's hooks |
 | `notation` | `tests/unit/notation` | Notation export, the shared score presenter, symbolic Stradella writing, note names below notes |
-| `abc` | `src/features/abcPlayer` | ABC parsing, ties, repeats, two-hand playback, the bundled example tunes and their catalog, the player's hooks |
-| `rhythm` | `src/features/rhythmTrainer` | Rhythm Trainer meters, templates, treble pitch patterns, generated notation and score highlighting |
-| `harmony` | `src/features/harmonyExplorer`, `src/features/progressionAssistant`, `tests/unit/harmony` | Harmony Explorer engine, integration, recording and hooks; the progression optimizer, its realization selection, note selection, hooks and panel; the progression checks that span both |
+| `abc` | `src/features/abcPlayer` | ABC parsing, the fallback parser used when abcjs fails, ties, repeats, two-hand playback, the bundled example tunes and their catalog, the player's hooks |
+| `rhythm` | `src/features/rhythmTrainer` | Rhythm Trainer meters, templates, treble pitch patterns, generated notation, score highlighting, and the trainer's hook (controls, playback timing, every way it stops) |
+| `harmony` | `src/features/harmonyExplorer`, `src/features/progressionAssistant`, `tests/unit/harmony` | Harmony Explorer engine, integration, the Harmonic Circle component (rings, clicks, tooltips, legend), chord playback, recording and hooks; the progression optimizer, its realization selection, note selection, hooks and panel; the progression checks that span both |
 | `audio` | `tests/unit/audio` | Sample and register pitch mapping; count-in and metronome click grids and timing |
 | `display` | `tests/unit/display` | Chord symbols, voicing chart layout, row label fitting, PNG export conversion, the design tokens (no colour outside the token files, every token defined, TypeScript drawing colours equal to their tokens) |
 | `i18n` | `tests/unit/i18n` | Six catalogs, language detection, translated options, explanations and diagram labels |
@@ -30,7 +30,7 @@ Coverage counts statements run by the unit tests only; the browser tests are not
 | `app` | `tests/unit/app` | The whole state composition rendered in jsdom: what opening a tool does to the others, one visible score, what the diagram presents and what a click does, what clears the diagram and what each Reset scope resets, the commands between tools, startup order and when the session is saved |
 | `release` | `tests/unit/release` | Version files agree with each other, with `VERSION_HISTORY.md` and with the newest git tag; documentation links resolve; bundle-audit logic |
 
-Annotate Diagram's sequence hook test is in `src/features/annotateDiagram/` and runs with `test:tools`.
+Annotate Diagram's sequence hook test is in `src/features/annotateDiagram/` and the Scale Finder's path and hook tests in `src/features/scaleFinder/`; both run with `test:tools`.
 
 `tests/fixtures/` holds the frozen reference data and `tests/support/` the shared helpers. `scripts/` now contains only build tooling.
 
